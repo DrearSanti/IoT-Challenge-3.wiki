@@ -1,0 +1,142 @@
+## 1. Roles, actividades y contribuciones del equipo
+
+[COMPLETAR: revisar y ajustar esta sección. Está redactada a partir del reparto del video y debe reflejar lo que hizo cada uno.]
+
+### Esteban Sequeda
+
+Rol principal: gateway, módulo de IA y plataforma en la nube.
+
+Actividades:
+- [COMPLETAR: actividades concretas con fecha, por ejemplo instalación de Mosquitto y del servicio, desarrollo de `gateway.py`, integración con Groq, Telegram y Ubidots.]
+
+### Santiago Pulido
+
+Rol principal: hardware y firmware del nodo.
+
+Actividades:
+- [COMPLETAR: actividades concretas con fecha, por ejemplo cliente MQTT del firmware, ajuste de las interrupciones, autenticación del tablero, montaje y cableado.]
+
+### Santiago Escobar
+
+Rol principal: arquitectura, integración, validación y documentación.
+
+Actividades:
+- [COMPLETAR: actividades concretas con fecha, por ejemplo arquitectura del sistema, repositorio y wiki, protocolo de pruebas, análisis de la retroalimentación del Challenge #2.]
+
+### Actividades conjuntas
+
+- Pruebas de integración del sistema completo.
+- Revisión cruzada de la wiki.
+- Producción del video demostrativo.
+
+### Matriz de responsabilidades
+
+| Actividad | Responsable | Apoyo |
+|---|---|---|
+| Firmware: ISR, MQTT y tablero local | [COMPLETAR] | |
+| Hardware y montaje | [COMPLETAR] | |
+| Gateway: Mosquitto, SQLite e hilos | [COMPLETAR] | |
+| Módulo de IA | [COMPLETAR] | |
+| Plataforma en la nube y notificaciones | [COMPLETAR] | |
+| Arquitectura y diagramas UML | [COMPLETAR] | |
+| Protocolo de pruebas y resultados | [COMPLETAR] | Equipo completo |
+| Documentación y repositorio | [COMPLETAR] | |
+| Video demostrativo | Equipo completo | |
+
+## 2. Actas de reunión
+
+Las actas registran, por reunión, los temas tratados, las tareas asignadas con responsable y fecha, y el resultado de las tareas de la reunión anterior.
+
+- [COMPLETAR: enlace al PDF de actas en `docs/`]
+
+## 3. Código fuente
+
+Repositorio: https://github.com/DrearSanti/IoT-Challenge-3
+
+| Archivo | Contenido |
+|---|---|
+| [`firmware/MonitorHidrico_LOCAL/MonitorHidrico_LOCAL.ino`](https://github.com/DrearSanti/IoT-Challenge-3/tree/main/firmware/MonitorHidrico_LOCAL) | Firmware del nodo |
+| `firmware/MonitorHidrico_LOCAL/dashboard.html` | Fuente del tablero local |
+| `firmware/MonitorHidrico_LOCAL/dashboard_page.h` | Tablero embebido en la flash |
+| [`gateway/gateway.py`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/gateway.py) | Gateway IoT |
+| [`gateway/simular.py`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/simular.py) | Simulador de telemetría |
+| [`gateway/instalar.sh`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/instalar.sh) | Instalación en la Raspberry Pi |
+| [`gateway/aeris-gateway.service`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/aeris-gateway.service) | Servicio `systemd` |
+| [`gateway/.env.ejemplo`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/.env.ejemplo) | Plantilla de configuración |
+| [`gateway/RASPBERRY_SETUP.md`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/RASPBERRY_SETUP.md) | Guía de la Raspberry Pi |
+
+### 3.1 Compilar y cargar el firmware
+
+1. Abrir `firmware/MonitorHidrico_LOCAL/` en Arduino IDE 2.x.
+2. Instalar el core *Arduino UNO R4 Boards* y las librerías indicadas en [[06-Diseño de Software]].
+3. Seleccionar la placa Arduino UNO R4 WiFi y cargar.
+
+### 3.2 Poner en marcha el sistema
+
+1. Conectar la Raspberry Pi, el Arduino y el computador a la misma red Wi-Fi de 2,4 GHz.
+2. En la Pi, obtener su dirección con `hostname -I`.
+3. Apuntar el nodo al gateway desde el navegador: `http://IP-DEL-NODO/mqtt?h=IP-DE-LA-PI&p=1883`. El LCD debe mostrar `MQTT OK`.
+4. Reiniciar el servicio y ver el registro:
+   ```bash
+   sudo systemctl restart aeris-gateway
+   journalctl -u aeris-gateway -f
+   ```
+5. Verificar la llegada de datos:
+   ```bash
+   mosquitto_sub -h localhost -u USUARIO -P CLAVE -t 'aeris/#' -v
+   ```
+6. Consultar lo almacenado:
+   ```bash
+   sqlite3 ~/aeris-gateway/aeris.db "SELECT datetime(ts,'unixepoch','localtime'), distancia, temperatura FROM lecturas ORDER BY id DESC LIMIT 10;"
+   sqlite3 ~/aeris-gateway/aeris.db "SELECT datetime(ts,'unixepoch','localtime'), anomalia, recomendacion FROM ia ORDER BY id DESC LIMIT 3;"
+   ```
+7. Probar sin el sensor real (no ejecutarlo con el nodo conectado):
+   ```bash
+   ./venv/bin/python simular.py --n 40 --cada 2 --anomalia
+   ```
+
+Las credenciales no se publican en esta wiki ni en el repositorio.
+
+## 4. Parámetros del sistema
+
+### 4.1 Firmware
+
+| Parámetro | Valor |
+|---|---|
+| Pesos del score | 0,4 nivel; 0,2 temperatura; 0,2 humedad; 0,2 luz |
+| Umbrales de normalización | 1,0 cm; 6 °C; 20 puntos; 300 unidades de índice |
+| Estados | MEDIO desde 0,3; ALTO desde 0,6 |
+| Atajo de emergencia | Descenso de 1,0 cm o más |
+| Histéresis de la alarma de nivel | Enciende en 1,0 cm; apaga por debajo de 0,6 cm |
+| VPD | Amarillo intermitente desde 1,2 kPa; rojo intermitente desde 2,5 kPa |
+| Sequía de largo plazo | Dos semanas seguidas con índice de 0,6 o más |
+| Filtro de distancia | Mediana de 3 ecos y suavizado exponencial con α = 0,30 |
+| Rango válido de distancia | 20 a 400 cm |
+| Telemetría MQTT | Cada 5 s |
+| Reintento MQTT | 15, 30, 60 y 120 s |
+
+### 4.2 Gateway
+
+| Parámetro (`.env`) | Valor por defecto | Significado |
+|---|---|---|
+| `UBIDOTS_INTERVALO_S` | 300 | Tamaño de la ventana de agregación y periodo de subida |
+| `REENVIO_INTERVALO_S` | 60 | Cada cuánto se revisan los pendientes |
+| `REENVIO_LOTE` | 10 | Pendientes por revisión |
+| `REENVIO_PAUSA_S` | 20 | Pausa entre reenvíos |
+| `IA_INTERVALO_S` | 300 | Periodo del ciclo de IA |
+| `IA_VENTANA_S` | 10 800 | Ventana de análisis (3 h) |
+| `IA_MIN_LECTURAS` | 10 | Mínimo de lecturas válidas |
+| `IA_UMBRAL_Z` | 3,0 | Umbral de anomalía |
+| `IA_SD_MIN_CM` | 0,5 | Piso de la desviación de residuos |
+| `IA_NOTIFICAR_SIEMPRE` | 0 | 1 envía la recomendación en cada ciclo (demostración) |
+| `DISTANCIA_VACIO_CM` | 100 | Distancia que corresponde a tanque vacío |
+| `GROQ_MODELO` | `openai/gpt-oss-20b` | Modelo de lenguaje |
+
+## 5. Video demostrativo
+
+[COMPLETAR: enlace del video]
+
+## 6. Material complementario
+
+- Wiki del [Challenge #1](https://github.com/DrearSanti/IoT-Challenge-1/wiki) y del [Challenge #2](https://github.com/DrearSanti/IoT-Challenge-2/wiki).
+- Esquemático: [COMPLETAR: enlace al archivo en `docs/`].

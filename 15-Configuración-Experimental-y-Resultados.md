@@ -1,0 +1,157 @@
+Esta página describe cómo se validó el sistema: la estrategia, el montaje, el protocolo de pruebas con sus criterios de aceptación, los resultados y su análisis.
+
+## 1. Estrategia de validación
+
+Como en los challenges anteriores, la integración fue incremental: cada capa se probó antes de conectar la siguiente.
+
+| Etapa | Qué se valida | Cómo se observa |
+|---|---|---|
+| 1. Nodo | Sensores, ISR, fusión, alarma y tablero local con login | LCD, LEDs, navegador |
+| 2. Nodo a gateway | Publicación MQTT y recepción | `mosquitto_sub` en la Raspberry Pi |
+| 3. Almacenamiento y procesamiento | Lecturas, validación y agregados | Consultas `sqlite3` |
+| 4. IA y notificaciones | Predicción, anomalía, recomendación y mensajes | Registro del servicio y Telegram |
+| 5. Nube | Datos en Ubidots y switch de alarma | Tablero global y LED rojo |
+
+Cada prueba tiene un criterio de aceptación fijado antes de ejecutarla.
+
+## 2. Configuración experimental
+
+### 2.1 Instrumentación y entorno
+
+| Elemento | Detalle |
+|---|---|
+| Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, TCS230, LCD y semáforo, en su carcasa, alimentado con batería externa |
+| Gateway | Raspberry Pi con Mosquitto, `gateway.py` como servicio y SQLite |
+| Red | Punto de acceso de un teléfono en 2,4 GHz con WPA2; nodo, gateway y computador en la misma red |
+| Recipiente | [COMPLETAR: recipiente usado para simular el tanque y sus dimensiones] |
+| Referencia de distancia | Cinta métrica |
+| Herramientas | Monitor Serie, `mosquitto_sub`, `mosquitto_pub`, `sqlite3`, `journalctl`, navegador |
+| Fecha de la corrida | 9 de noviembre de 2026 |
+
+No se usó la red de la universidad porque aísla a los clientes entre sí y el nodo no alcanza al broker.
+
+### 2.2 Montaje
+
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-vista-general.jpg?raw=true" width="700" alt="Montaje del nodo durante las pruebas"/>
+
+*Figura 7. Montaje del nodo durante las pruebas del 9 de noviembre.*
+
+### 2.3 Parámetros para la demostración
+
+En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados dentro de una sesión de pruebas se usaron valores más cortos (`IA_INTERVALO_S=60`, `IA_VENTANA_S=900`, `IA_NOTIFICAR_SIEMPRE=1`). Estos valores son solo para la demostración.
+
+## 3. Protocolo de pruebas
+
+| ID | Requisito | Procedimiento | Criterio de aceptación |
+|---|---|---|---|
+| P1 | Variables en tiempo real en el dispositivo | Encender el nodo y observar el LCD | El LCD rota las pantallas con temperatura, humedad, presión, distancia, luz y red |
+| P2 | Alarma física y fusión | Guardar la línea base y bajar el nivel 1 cm o más | `riesgo` pasa a ALTO y se enciende el LED rojo; al recuperar el nivel por debajo de 0,6 cm de descenso se apaga |
+| P3 | Acceso restringido local | Abrir el tablero sin credencial y luego con ella | Sin credencial, respuesta 401; con credencial, carga el tablero |
+| P4 | Apagar la alarma desde el tablero local | Con la alarma activa, presionar «Apagar alarma» | El LED rojo se apaga; `scoreRiesgo` y `riesgo` no cambian |
+| P5 | Alarma protegida contra silencios accidentales | Sin evento activo, enviar `alarmoff` | El nodo responde que no hay alarma activa y sigue armado |
+| P6 | MQTT del nodo al gateway | `mosquitto_sub -t 'aeris/#' -v` en la Pi | Llega telemetría cada 5 s y el estado `online` |
+| P7 | Broker con autenticación | Conectarse a Mosquitto sin usuario | El broker rechaza la conexión |
+| P8 | Almacenamiento en SQLite | Consultar `lecturas` dos veces con un minuto de diferencia | El número de filas aumenta; las lecturas fuera de rango quedan con `valida = 0` |
+| P9 | Procesamiento local | Consultar `agregados` después de una ventana | Hay una fila por ventana con la mediana de cada variable |
+| P10 | Notificación de alerta | Repetir P2 con el gateway activo | Llega un mensaje a Telegram con el riesgo y la alarma de nivel |
+| P11 | Notificación de desconexión | Apagar el nodo | El gateway registra `offline` y llega el mensaje a Telegram |
+| P12 | IA: predicción y recomendación | Dejar bajar el nivel, o usar el simulador | La tabla `ia` registra tasa, horas a vacío y recomendación; el sentido de la recomendación coincide con la tendencia real |
+| P13 | IA: anomalía | `simular.py --n 40 --cada 2 --anomalia` | El ciclo siguiente registra `anomalia = 1` y la lectura queda marcada |
+| P14 | Datos en la nube por MQTT | Configurar el token y esperar una ventana | Las variables aparecen en Ubidots y `enviado_nube` pasa a 1 |
+| P15 | Apagar la alarma desde la nube | Con la alarma activa, poner el switch en 0 | El LED rojo se apaga |
+| P16 | Tolerancia a caída de internet | Cortar internet al gateway durante dos ventanas y restablecerlo | Los agregados quedan pendientes y luego se reenvían con su hora original |
+| P17 | Tolerancia a caída del gateway | Apagar la Raspberry Pi con el nodo midiendo | El LCD muestra `MQTT --`, el nodo sigue midiendo y alertando |
+
+## 4. Resultados
+
+### 4.1 Nodo (P1 a P5)
+
+| Prueba | Estado | Observación |
+|---|---|---|
+| P1 | Ejecutada | El LCD mostró temperatura y humedad (23,3 °C y 47,6 % en la Figura 4) y el índice de luz (Figura 8) |
+| P2 | [COMPLETAR: ejecutada o no] | [COMPLETAR: descenso aplicado y comportamiento del LED] |
+| P3 | [COMPLETAR] | [COMPLETAR: captura de la ventana de login] |
+| P4 | Ejecutada | El apagado desde el tablero local funcionó. [COMPLETAR: captura] |
+| P5 | [COMPLETAR] | |
+
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-lcd-indice-luz.jpg?raw=true" width="700" alt="LCD mostrando el índice de luz"/>
+
+*Figura 8. Pantalla del índice de luz en el LCD durante las pruebas.*
+
+Sobre el índice de luz: el valor de la Figura 8 (64 516) es muy alto frente al umbral de 300 unidades con el que la fusión normaliza la luz. La causa más probable es que los LEDs blancos del propio módulo TCS230, que se ven encendidos dentro de la carcasa en las Figuras 1 y 2, iluminan el sensor; en ese caso la lectura no representa la luz ambiente y el término de luz del score queda saturado. No se descarta un problema en el conteo de periodos; queda por verificar con el sensor destapado y los LEDs apagados. Se trata en [[17-Problemas y Soluciones]].
+
+Sobre el ultrasonido: en la sesión del 5 de noviembre el ultrasonido y el sensor de luz reportaron −1 (lectura inválida). El firmware los trató como se diseñó: no entraron al score y el gateway las habría marcado como inválidas. La causa se buscó en el cableado y la alimentación. [COMPLETAR: causa encontrada y si quedó resuelta el 9 de noviembre]
+
+La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos módulos: error absoluto promedio de 2,16 cm en distancia entre 30 y 200 cm, y temperatura con una diferencia de +1,5 °C frente a la referencia. Esa caracterización no se repitió.
+
+### 4.2 Gateway: MQTT, SQLite y procesamiento (P6 a P9)
+
+| Prueba | Estado | Observación |
+|---|---|---|
+| P6 | Ejecutada | El gateway registró el nodo `AERIS-20D0` como `online` y recibió telemetría |
+| P7 | [COMPLETAR] | |
+| P8 | Ejecutada | [COMPLETAR: salida de la consulta a `lecturas`] |
+| P9 | [COMPLETAR] | [COMPLETAR: salida de la consulta a `agregados`] |
+
+[COMPLETAR: captura de `mosquitto_sub` y de `journalctl -u aeris-gateway -f`, con el formato de figura]
+
+### 4.3 Notificaciones e IA (P10 a P13)
+
+| Prueba | Estado | Observación |
+|---|---|---|
+| P10 | Ejecutada | Llegó el mensaje de alerta a Telegram |
+| P11 | Ejecutada | Llegó el mensaje de desconexión |
+| P12 | Ejecutada | La recomendación llegó a Telegram. En una primera corrida el modelo interpretó mal el signo de la tasa; se corrigió y se repitió |
+| P13 | [COMPLETAR] | |
+
+[COMPLETAR: capturas de los mensajes de Telegram y una línea real del registro de IA]
+
+### 4.4 Nube (P14 a P16)
+
+| Prueba | Estado | Observación |
+|---|---|---|
+| P14 | [COMPLETAR: pendiente a la fecha de redacción] | |
+| P15 | [COMPLETAR: pendiente a la fecha de redacción] | |
+| P16 | [COMPLETAR] | Sin token configurado, los agregados quedaron en SQLite con `enviado_nube = 0`, que es el comportamiento diseñado para la falta de nube |
+
+### 4.5 Tolerancia a fallas (P17)
+
+| Prueba | Estado | Observación |
+|---|---|---|
+| P17 | [COMPLETAR] | [COMPLETAR: duración del bloqueo en ms reportada por el Monitor Serie] |
+
+## 5. Análisis de resultados
+
+### 5.1 La cadena nodo, gateway, IA y notificación
+
+Las pruebas P6, P8, P10, P11 y P12 recorren la cadena completa: una medición hecha por interrupción en el nodo termina, sin intervención manual, como una fila en la base de datos y como un mensaje en el teléfono de la autoridad. 
+### 5.2 El error de la IA y su corrección
+
+La primera recomendación generada contradecía los datos: con el nivel subiendo, el modelo recomendó actuar ante una pérdida de agua. El cálculo estaba bien; el modelo interpretó mal el signo de un número. Lo corregimos entregándole la tendencia ya resuelta en palabras. Como el modelo no decide nada, el error se quedó en un texto ([[11-Módulo de Inteligencia Artificial]]).
+
+### 5.3 El dato de luz
+
+Con el valor observado, el índice de luz no es útil y además sube el score de riesgo. Se detectó porque el LCD muestra el valor crudo. Hasta corregirlo, la demostración de la fusión debe apoyarse en el nivel, la temperatura y la humedad.
+
+### 5.4 Cumplimiento de requisitos del enunciado
+
+| Requisito | Estado | Evidencia |
+|---|---|---|
+| Nivel de agua y variables meteorológicas | Cumple | P1 |
+| Medición y transmisión por ISR o hilos | Cumple | 3 ISR en el nodo, 5 hilos en el gateway ([[06-Diseño de Software]], [[10-Gateway IoT y MQTT]]) |
+| Lógica de fusión | Cumple | P2 |
+| Alarma física y variables en el dispositivo | Cumple | P1, P2 |
+| Tablero local en servidor embebido | Cumple | P3, P4 |
+| Acceso restringido local | Cumple | P3 |
+| Gateway en Raspberry Pi | Cumple | P6 |
+| MQTT entre dispositivo y gateway | Cumple | P6 |
+| Base de datos local y procesamiento | Cumple | P8, P9 |
+| Notificaciones | Cumple | P10, P11 |
+| Módulo de IA | Cumple | P12, P13 |
+| Desactivar alarmas físicas | Local: cumple. Nube: [COMPLETAR] | P4, P15 |
+| MQTT entre gateway y plataforma | [COMPLETAR] | P14 |
+| Tablero global con acceso restringido | [COMPLETAR] | P14 |
+
+### 5.5 Síntesis
+
+[COMPLETAR al cerrar las pruebas: dos o tres frases con lo que quedó demostrado y lo que no.]

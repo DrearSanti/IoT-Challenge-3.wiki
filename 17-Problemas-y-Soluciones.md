@@ -1,0 +1,174 @@
+Esta página registra los problemas encontrados durante el desarrollo, su causa y cómo se resolvieron. Están agrupados por la parte del sistema donde aparecieron.
+
+## 1. Problemas del firmware
+
+### 1.1 El `loop()` pasaba casi todo el tiempo esperando a la radio
+
+**Síntoma.** El nodo respondía con lentitud.
+
+**Causa.** La red se atendía cada 2 ms. En el UNO R4 WiFi la radio es un ESP32-S3 al que el microcontrolador le habla por un puerto serie, y cada consulta como `WiFi.status()` o `server.available()` tarda milisegundos.
+
+**Solución.** La red se atiende cada 20 ms y `WiFi.status()` se consulta como máximo cada 500 ms.
+
+**Lección.** Una llamada que parece instantánea puede implicar un intercambio de mensajes con otro procesador.
+
+### 1.2 Con la Raspberry Pi apagada se congelaba el LCD
+
+**Síntoma.** Si el broker no estaba disponible, el nodo se quedaba pegado a intervalos regulares.
+
+**Causa.** Cada intento de conexión MQTT bloquea el `loop()` hasta que vence el tiempo de espera, y los intentos eran seguidos.
+
+**Solución.** Reintento con espera progresiva: 15, 30, 60 y 120 s. El firmware imprime la duración de cada bloqueo. Las ISR siguen capturando el eco y el reloj durante el bloqueo, así que no se pierde la medición.
+
+### 1.3 El nodo olvidaba el broker al reiniciarse
+
+**Síntoma.** Después de un reinicio había que configurar de nuevo la dirección del broker.
+
+**Causa.** Un error en el CRC con el que se valida la configuración MQTT guardada en EEPROM.
+
+**Solución.** Se corrigió el CRC y se definió un broker por defecto.
+
+### 1.4 Lecturas ruidosas del sensor de luz
+
+**Síntoma.** El índice de luz variaba mucho y fallaba con poca luz.
+
+**Causa.** La forma de medir la frecuencia dentro de la ISR.
+
+**Solución.** La interrupción se dispara solo con `FALLING`, sin `digitalRead()`, y promedia 8 periodos.
+
+### 1.5 Conflicto entre un pulsador y el sensor de luz
+
+**Causa.** En el RA4M1, D11 y D6 comparten el canal de interrupción externa.
+
+**Solución.** Los botones pasaron a leerse por sondeo.
+
+### 1.6 Un toque accidental dejaba muda la alarma
+
+**Síntoma.** Si alguien presionaba «Apagar alarma» sin que hubiera alarma, el siguiente evento real no encendía el LED rojo.
+
+**Causa.** `alarmoff` desactivaba el permiso de la alarma sin condiciones.
+
+**Solución.** `alarmoff` solo actúa si hay un evento activo, y la alarma se rearma sola cuando el evento termina.
+
+### 1.7 No se sabía la IP del nodo en una red nueva
+
+**Síntoma.** En cada red el nodo recibía otra IP y había que buscarla en el Monitor Serie.
+
+**Solución.** Se agregó al LCD una pantalla de red con la IP y el estado de MQTT.
+
+## 2. Problemas de sensado
+
+### 2.1 Ultrasonido y sensor de luz en −1
+
+**Síntoma.** En la sesión del 5 de noviembre los dos sensores reportaron lectura inválida.
+
+**Causa.** [COMPLETAR: causa encontrada (cableado o alimentación)].
+
+**Solución.** [COMPLETAR].
+
+El sistema se comportó como estaba diseñado: las lecturas inválidas no entraron al score ni a los agregados.
+
+### 2.2 Índice de luz fuera de escala
+
+**Síntoma.** El LCD mostró un índice de luz de 64 516, cuando la fusión espera variaciones del orden de 300.
+
+**Causa probable.** Los LEDs blancos del módulo TCS230 quedan encendidos dentro de la carcasa e iluminan el propio sensor.
+
+**Solución propuesta.** Apagar esos LEDs o ubicar el sensor mirando hacia afuera, y repetir la medición. [COMPLETAR si se alcanzó a corregir.]
+
+## 3. Problemas del gateway
+
+### 3.1 La red de la universidad no dejaba pasar los datos
+
+**Síntoma.** El nodo se conectaba al Wi-Fi pero no llegaba nada al broker.
+
+**Causa.** La red institucional aísla a los clientes entre sí.
+
+**Solución.** Usar un punto de acceso propio (un teléfono en 2,4 GHz, en modo de máxima compatibilidad), con el nodo, la Pi y el computador en esa red.
+
+### 3.2 La IP de la Pi cambia
+
+**Síntoma.** Según el orden de conexión, la Pi recibía otra IP y el nodo publicaba a una dirección equivocada.
+
+**Solución.** La ruta `/mqtt?h=IP&p=1883` del nodo permite cambiar el broker desde el navegador y lo guarda en EEPROM.
+
+### 3.3 Límite de variables y de datos de la plataforma
+
+**Síntoma.** Las variables de sensores más las de IA superaban el máximo por dispositivo, y el envío frecuente agotaría la cuota diaria.
+
+**Solución.** Dos dispositivos (`aeris` y `aeris-ia`), envío cada 300 s y reenvío con pausa de 20 s.
+
+### 3.4 Riesgo de perder datos sin internet
+
+**Riesgo.** Si la publicación a la nube falla y el dato solo estaba en memoria, se pierde.
+
+**Solución.** *Store-and-forward*: el agregado se guarda antes de enviarse y solo se marca como enviado con el PUBACK.
+
+### 3.5 Bucle entre la nube y el nodo con el switch de alarma
+
+**Riesgo.** El cambio del switch llega al nodo, el nodo reporta su nuevo estado, el gateway lo sube y la nube vuelve a notificar el cambio.
+
+**Solución.** El gateway recuerda el estado del nodo y el de la nube, y solo envía un comando o una actualización cuando difieren.
+
+## 4. Problemas del módulo de IA
+
+### 4.1 Falsos positivos con el z-score simple
+
+**Síntoma.** El primer detector, un z-score respecto al promedio, marcaba como anómalas lecturas normales.
+
+**Causa.** Comparar contra el promedio castiga la tendencia de un nivel que baja, y una desviación cercana a cero, cuando el nivel está quieto, infla el `z`.
+
+**Solución.** Anomalía por residuos respecto a una recta, con un piso de 0,5 cm en la desviación.
+
+### 4.2 Un pico contaminaba las predicciones siguientes
+
+**Causa.** La lectura anómala seguía en la ventana y torcía la recta en los ciclos posteriores.
+
+**Solución.** Las anómalas se marcan en la base y se excluyen de la historia.
+
+### 4.3 El modelo confundió subir con bajar
+
+**Síntoma.** Con el nivel subiendo, la recomendación hablaba de pérdida de agua.
+
+**Causa.** El modelo interpretó el signo de la tasa por su cuenta.
+
+**Solución.** El código resuelve la tendencia y se la entrega en palabras como hecho principal, con la instrucción de no reinterpretar el signo.
+
+**Lección.** Si el sentido de la respuesta depende de un número, el código debe interpretarlo antes de pasárselo al modelo.
+
+### 4.4 El proveedor retiró el modelo
+
+**Causa.** Groq retiró el modelo Llama 3.1 8B que se usaba.
+
+**Solución.** Se cambió a GPT-OSS 20B. El nombre del modelo está en `.env`, así que el cambio no tocó el código. Además se agregó soporte para Gemini como alternativa.
+
+**Lección.** Un servicio externo debe poder cambiarse por configuración.
+
+## 5. Problemas de planificación y documentación
+
+### 5.1 La nube quedó para el final
+
+Se priorizó el gateway, la IA y las notificaciones, y la plataforma en la nube fue lo último en configurarse. Se reconoce en [[16-Autoevaluación]].
+
+### 5.2 Documentación desactualizada frente al código
+
+Al cambiar el modelo y los umbrales, varias partes de la documentación y de los comentarios seguían diciendo "Llama" y "0,8 cm". Se revisaron contra el código antes de la entrega.
+
+## 6. Síntesis
+
+| Problema | Tipo | Estado |
+|---|---|---|
+| `loop()` esperando a la radio | Firmware | Resuelto |
+| Congelamiento sin broker | Firmware | Resuelto |
+| Broker olvidado al reiniciar | Firmware | Resuelto |
+| Ruido en el sensor de luz | Firmware | Resuelto |
+| Conflicto de interrupciones D11 y D6 | Firmware | Resuelto |
+| Silencio accidental de la alarma | Firmware | Resuelto |
+| Sensores en −1 | Hardware | [COMPLETAR] |
+| Índice de luz fuera de escala | Hardware | Pendiente |
+| Aislamiento de clientes en la red | Entorno | Resuelto |
+| Cuota de la plataforma | Gateway | Resuelto |
+| Pérdida de datos sin internet | Gateway | Resuelto |
+| Falsos positivos de anomalía | IA | Resuelto |
+| Interpretación del signo por el modelo | IA | Resuelto |
+| Retiro del modelo por el proveedor | IA | Resuelto |
