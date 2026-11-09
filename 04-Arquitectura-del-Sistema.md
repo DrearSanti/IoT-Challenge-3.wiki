@@ -124,7 +124,7 @@ El firmware se describe en [[06-Diseño de Software]] y el gateway en [[10-Gatew
 1. Cada ISR anota un evento (un tick del reloj, un flanco del eco, un periodo de la señal de luz). El `loop()` convierte esos eventos en mediciones.
 2. El firmware fusiona las variables, actualiza el LCD y el semáforo y decide si hay alarma. Esto ocurre aunque no haya red.
 3. Cada 5 s el nodo publica la telemetría en `aeris/<id>/telemetria`. Cuando cambia el riesgo o la alarma, publica en `aeris/<id>/alerta`.
-4. El gateway guarda cada lectura en SQLite con una marca de validez. Si llega una alerta, la guarda y avisa por Telegram.
+4. El gateway guarda cada lectura en SQLite con una marca de validez. Si llega una alerta, la guarda y avisa por Telegram cuando hay alarma de nivel o el riesgo sube a medio o alto.
 5. Cada 300 s el gateway calcula la mediana de la ventana, guarda el agregado y lo publica en Ubidots. Si no recibe la confirmación, el agregado queda pendiente y se reenvía después.
 6. Cada 300 s el hilo de IA estima la tasa de descenso y las horas a vacío, marca las lecturas anómalas, pide la recomendación al modelo de lenguaje, guarda el resultado, lo sube y, si es crítico, lo notifica.
 7. Si la autoridad mueve el switch `alarma` en Ubidots, el gateway lo recibe y publica el comando en `aeris/<id>/cmd`. El nodo apaga o rearma la alarma física.

@@ -21,6 +21,7 @@ Esta página describe el tablero de control global en Ubidots, el apagado de la 
 | Autenticación | Token de la cuenta como usuario MQTT |
 | Publicación | `/v1.6/devices/<dispositivo>` con QoS 1 |
 | Suscripción | `/v1.6/devices/aeris/alarma/lv` (último valor del switch) |
+| Servidor | `industrial.api.ubidots.com` |
 | Certificados | Autoridades certificadoras del sistema operativo |
 
 El TLS se aplica en este tramo porque es el que sale a internet: cifra los datos y el token, y verifica que el servidor es el de la plataforma [37].
@@ -40,7 +41,7 @@ Ubidots guarda números. Por eso la recomendación de la IA viaja en el contexto
 
 El plan gratuito tiene un tope diario y por minuto de datos. Para respetarlo, el agregado y los resultados de la IA se suben cada 300 s y el reenvío de pendientes hace una pausa de 20 s entre mensajes.
 
-Las cifras exactas de la cuota dependen de la cuenta: [COMPLETAR: límites que muestra la cuenta STEM del equipo].
+El código y la guía de instalación asumen unos 4000 datos por día y unos 30 por minuto, con 10 variables por dispositivo; hay que confirmarlo en la cuenta. [COMPLETAR: límites que muestra la cuenta STEM del equipo].
 
 ## 4. Tablero global
 

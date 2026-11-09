@@ -130,6 +130,8 @@ Las credenciales no se publican en esta wiki ni en el repositorio.
 | `IA_SD_MIN_CM` | 0,5 | Piso de la desviación de residuos |
 | `IA_NOTIFICAR_SIEMPRE` | 0 | 1 envía la recomendación en cada ciclo (demostración) |
 | `DISTANCIA_VACIO_CM` | 100 | Distancia que corresponde a tanque vacío |
+| `IA_MODO` | `groq` | Proveedor del modelo: `groq`, `gemini`, `ollama` o `ninguno` |
+| `IA_PRIMER_CICLO_S` | 60 | Espera antes del primer ciclo de IA |
 | `GROQ_MODELO` | `openai/gpt-oss-20b` | Modelo de lenguaje |
 
 ## 5. Video demostrativo

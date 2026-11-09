@@ -139,15 +139,15 @@ Con el valor observado, el índice de luz no es útil y además sube el score de
 |---|---|---|
 | Nivel de agua y variables meteorológicas | Cumple | P1 |
 | Medición y transmisión por ISR o hilos | Cumple | 3 ISR en el nodo, 5 hilos en el gateway ([[06-Diseño de Software]], [[10-Gateway IoT y MQTT]]) |
-| Lógica de fusión | Cumple | P2 |
-| Alarma física y variables en el dispositivo | Cumple | P1, P2 |
-| Tablero local en servidor embebido | Cumple | P3, P4 |
-| Acceso restringido local | Cumple | P3 |
+| Lógica de fusión | [COMPLETAR] | P2 |
+| Alarma física y variables en el dispositivo | Variables: cumple. Alarma: [COMPLETAR] | P1, P2 |
+| Tablero local en servidor embebido | Cumple (P4). Login: [COMPLETAR] | P3, P4 |
+| Acceso restringido local | [COMPLETAR] | P3 |
 | Gateway en Raspberry Pi | Cumple | P6 |
 | MQTT entre dispositivo y gateway | Cumple | P6 |
-| Base de datos local y procesamiento | Cumple | P8, P9 |
+| Base de datos local y procesamiento | Base de datos: cumple. Procesamiento: [COMPLETAR] | P8, P9 |
 | Notificaciones | Cumple | P10, P11 |
-| Módulo de IA | Cumple | P12, P13 |
+| Módulo de IA | Predicción y recomendación: cumple. Anomalía: [COMPLETAR] | P12, P13 |
 | Desactivar alarmas físicas | Local: cumple. Nube: [COMPLETAR] | P4, P15 |
 | MQTT entre gateway y plataforma | [COMPLETAR] | P14 |
 | Tablero global con acceso restringido | [COMPLETAR] | P14 |

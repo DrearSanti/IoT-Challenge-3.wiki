@@ -148,6 +148,8 @@ El procesamiento de cada ventana de 300 s tiene tres pasos:
 
 3. Solo sube el agregado. Con telemetría cada 5 s hay unas 60 lecturas por ventana; a la nube va un solo punto por variable.
 
+Las lecturas que la IA ya marcó como anómalas (`anomala = 1`) tampoco entran en la mediana.
+
 Procesar en el borde reduce el tráfico y el consumo de la cuota de la plataforma, limpia los datos del tablero global y permite seguir analizando sin internet.
 
 ## 6. No perder datos: guardar, confirmar y reenviar
