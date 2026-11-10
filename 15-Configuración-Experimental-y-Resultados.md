@@ -21,9 +21,9 @@ Cada prueba tiene un criterio de aceptación fijado antes de ejecutarla.
 | Elemento | Detalle |
 |---|---|
 | Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, panel solar, LCD y semáforo, en su carcasa, alimentado con batería externa. La Figura 11 es de la versión anterior, con el TCS230. [COMPLETAR: indicar qué pruebas se hicieron con el firmware final de hilos y panel solar] |
-| Gateway | Raspberry Pi con Mosquitto, `gateway.py` como servicio y SQLite |
+| Gateway | Raspberry Pi 5 de 8 GB con Mosquitto, `gateway.py` como servicio y SQLite |
 | Red | Punto de acceso de un teléfono en 2,4 GHz con WPA2; nodo, gateway y computador en la misma red |
-| Recipiente | [COMPLETAR: recipiente usado para simular el tanque y sus dimensiones] |
+| Escenarios | Entorno controlado y un lago. [COMPLETAR: recipiente del entorno controlado y sus dimensiones] |
 | Referencia de distancia | Cinta métrica |
 | Herramientas | Monitor Serie, `mosquitto_sub`, `mosquitto_pub`, `sqlite3`, `journalctl`, navegador |
 | Fecha de la corrida | 9 de noviembre de 2026 |
@@ -69,10 +69,10 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 | Prueba | Estado | Observación |
 |---|---|---|
 | P1 | Ejecutada | El LCD mostró temperatura y humedad (23,3 °C y 47,6 % en la Figura 4) y el índice de luz del TCS230 (Figura 11) |
-| P2 | [COMPLETAR: ejecutada o no] | [COMPLETAR: descenso aplicado y comportamiento del LED] |
-| P3 | [COMPLETAR] | [COMPLETAR: captura de la ventana de login] |
+| P2 | Ejecutada según el acta 03 | [COMPLETAR: descenso aplicado y comportamiento del LED] |
+| P3 | Ejecutada según el acta 03 | [COMPLETAR: captura de la ventana de login] |
 | P4 | Ejecutada | El apagado desde el tablero local funcionó. [COMPLETAR: captura] |
-| P5 | [COMPLETAR] | |
+| P5 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 
 <img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-lcd-indice-luz.jpg?raw=true" width="700" alt="LCD mostrando el índice de luz"/>
 
@@ -89,9 +89,9 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 | Prueba | Estado | Observación |
 |---|---|---|
 | P6 | Ejecutada | El gateway registró el nodo `AERIS-20D0` como `online` y recibió telemetría |
-| P7 | [COMPLETAR] | |
+| P7 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 | P8 | Ejecutada | [COMPLETAR: salida de la consulta a `lecturas`] |
-| P9 | [COMPLETAR] | [COMPLETAR: salida de la consulta a `agregados`] |
+| P9 | Ejecutada según el acta 03 | [COMPLETAR: salida de la consulta a `agregados`] |
 
 [COMPLETAR: captura de `mosquitto_sub` y de `journalctl -u aeris-gateway -f`, con el formato de figura]
 
@@ -102,7 +102,7 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 | P10 | Ejecutada | Llegaron los avisos de riesgo alto con alarma de nivel del nodo `AERIS-20D0` (Figura 9). El mismo aviso llegó varias veces seguidas ([[17-Problemas y Soluciones]], sección 3.6) |
 | P11 | Ejecutada | Llegó el mensaje de desconexión |
 | P12 | Ejecutada | La recomendación llegó a Telegram. En una primera corrida el modelo interpretó mal el signo de la tasa; se corrigió y se repitió |
-| P13 | [COMPLETAR] | |
+| P13 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 
 [COMPLETAR: capturas de los mensajes de Telegram y una línea real del registro de IA]
 
@@ -111,14 +111,14 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 | Prueba | Estado | Observación |
 |---|---|---|
 | P14 | Ejecutada | Las variables llegaron a Ubidots; la última actualización visible es del 9 de noviembre a las 20:52 (Figuras 7 y 8). [COMPLETAR: consulta de `enviado_nube`] |
-| P15 | [COMPLETAR: pendiente a la fecha de redacción] | |
-| P16 | [COMPLETAR] | Sin token configurado, los agregados quedaron en SQLite con `enviado_nube = 0`, que es el comportamiento diseñado para la falta de nube |
+| P15 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
+| P16 | Ejecutada según el acta 03 | Sin token configurado, los agregados quedaron en SQLite con `enviado_nube = 0`, que es el comportamiento diseñado para la falta de nube |
 
 ### 4.5 Tolerancia a fallas (P17)
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P17 | [COMPLETAR] | [COMPLETAR: resultado] |
+| P17 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 
 ## 5. Análisis de resultados
 

@@ -22,7 +22,7 @@ Diseñar, implementar y validar un prototipo IoT de bajo costo que mida y analic
 
 ### Objetivos específicos
 
-- Reorganizar el firmware del nodo en hilos de FreeRTOS, conservar la fusión y el tablero embebido, y agregarle un cliente MQTT con telemetría, alertas, estado y comandos.
+- Escribir desde cero el firmware del nodo con hilos de FreeRTOS sobre el hardware del Challenge #2, con fusión, tablero embebido y un cliente MQTT con telemetría, alertas, estado y comandos.
 - Implementar un Gateway IoT en Raspberry Pi con un broker Mosquitto con autenticación, una base de datos SQLite y hilos independientes del hilo principal.
 - Procesar los datos localmente (validación, mediana por ventana y agregado) antes de subirlos a la nube, y no perder datos si se cae internet.
 - Integrar la plataforma Ubidots por MQTT sobre TLS, con tablero global y apagado remoto de la alarma física.

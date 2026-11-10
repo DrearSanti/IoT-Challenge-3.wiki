@@ -10,7 +10,7 @@ Esta página documenta la selección de componentes, el esquemático de intercon
 | Raspberry Pi | Gateway IoT: broker MQTT, base de datos, procesamiento, IA y enlace a la nube | Wi-Fi |
 | BME280 | Temperatura, humedad relativa y presión | I2C (0x76 o 0x77) |
 | AJ-SR04M | Nivel de agua por tiempo de vuelo | TRIG / ECHO |
-| Panel solar pequeño con resistencia de carga | Estimación de la irradiancia solar | Analógica (A0) |
+| Panel solar de 5 V y 3 mA con resistencia de carga de 330 Ω | Estimación de la irradiancia solar | Analógica (A0) |
 | LCD 16x2 con expansor PCF8574 | Variables en tiempo real, riesgo, IP y estado MQTT | I2C (0x27) |
 | LED verde, amarillo y rojo | Semáforo de riesgo; el rojo es la alarma física | Digital |
 | Batería externa USB | Alimentación del nodo en las pruebas | USB-C |
@@ -19,7 +19,7 @@ Esta página documenta la selección de componentes, el esquemático de intercon
 
 Microcontrolador. Se conservó el Arduino UNO R4 WiFi del Challenge #2. Reúne el microcontrolador Renesas RA4M1 (Arm Cortex-M4 a 48 MHz, 256 KB de flash y 32 KB de SRAM) y un módulo ESP32-S3 que hace de radio Wi-Fi [9], [10]. Su core trae FreeRTOS, y eso permitió organizar el firmware en hilos ([[06-Diseño de Software]]).
 
-Gateway. El enunciado pide una Raspberry Pi. Como corre Linux, admite Mosquitto, SQLite, Python con hilos reales y un servicio `systemd` sin desarrollo adicional [38]. Modelo usado: [COMPLETAR: modelo de la Raspberry Pi y memoria RAM].
+Gateway. El enunciado pide una Raspberry Pi. Como corre Linux, admite Mosquitto, SQLite, Python con hilos reales y un servicio `systemd` sin desarrollo adicional [38]. Se usó una Raspberry Pi 5 de 8 GB de RAM, prestada.
 
 Sensores. El BME280 y el AJ-SR04M son los mismos desde el Challenge #1: el BME280 integra tres variables en I2C [11] y el AJ-SR04M mide el nivel sin tocar el agua.
 
@@ -96,10 +96,10 @@ Respecto al Challenge #2 se retiraron el TCS230 (D4, D5, D6 y D13) y los dos pul
 | UNO R4 WiFi | 5 V por USB-C | Batería externa en las pruebas |
 | AJ-SR04M y LCD | 5 V | |
 | BME280 | 3,3 V | Pin de 3,3 V del UNO R4 WiFi |
-| Panel solar | Genera su propia tensión | Resistencia de carga: [COMPLETAR: valor usado; el firmware sugiere entre 47 y 100 Ω] |
+| Panel solar | Genera su propia tensión | Panel de 5 V y 3 mA, con resistencia de carga de 330 Ω |
 | Raspberry Pi | 5 V | Fuente propia |
 
-La tensión que llega a A0 no debe pasar de los 5 V de referencia del conversor. Con una resistencia de carga baja el panel trabaja cerca del cortocircuito y la tensión se mantiene pequeña.
+La tensión que llega a A0 no debe pasar de los 5 V de referencia del conversor. Con la corriente nominal del panel (3 mA) y 330 Ω, la caída en la resistencia es de alrededor de 1 V.
 
 El consumo del nodo no se midió. Hará falta medirlo para dimensionar una alimentación solar ([[18-Conclusiones y Trabajo Futuro]]).
 
@@ -107,7 +107,7 @@ El consumo del nodo no se midió. Hará falta medirlo para dimensionar una alime
 
 - El BME280 y el LCD comparten SDA y SCL y se distinguen por dirección. En el firmware los dos hilos que usan el bus se turnan con un semáforo.
 - Por la zona ciega del ultrasonido, el sensor se instala al menos 20 cm por encima del nivel máximo del tanque, para que las lecturas con el tanque lleno sigan siendo válidas.
-- El panel debe mirar al cielo sin sombra. Su calibración es una sola constante, `PANEL_RAW_SOL_PLENO = 800`: la lectura de A0 que se toma como 1000 W/m². [COMPLETAR: indicar si se midió a pleno sol o si se dejó el valor por defecto.]
+- El panel debe mirar al cielo sin sombra. Su calibración es una sola constante, `PANEL_RAW_SOL_PLENO = 800`: la lectura de A0 que se toma como 1000 W/m². El equipo la calibró con una lectura a pleno sol.
 
 ## 6. Alarma física
 

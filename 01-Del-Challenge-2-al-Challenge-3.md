@@ -50,7 +50,7 @@ El nodo pasó a un Arduino UNO R4 WiFi. La medición de tiempo crítico se movi�
 |---|---|
 | Sensores AJ-SR04M y BME280, LCD y semáforo | Se conservan. El TCS230 se reemplazó por un panel solar ([[05-Diseño de Hardware]]) |
 | Índice de riesgo por variación y VPD | Misma fórmula del índice; la alarma de nivel pasó de 0,8 cm a 1,0 cm. El índice de sequía por periodo no está en esta versión ([[08-Lógica de Fusión y Alertas]]) |
-| Medición por interrupciones | Se reemplazó por hilos de FreeRTOS ([[06-Diseño de Software]]) |
+| Firmware del Challenge #2 | No se heredó: el firmware se escribió desde cero con hilos de FreeRTOS. Se mantuvieron la fórmula del índice y sus umbrales ([[06-Diseño de Software]]) |
 | Tablero web embebido | Se conserva y ahora pide usuario y clave |
 | Alerta en sitio independiente de la red | Se conserva: si no hay WLAN, gateway o nube, el nodo sigue alertando |
 | Integración incremental como estrategia de pruebas | Se aplicó de nuevo: primero el nodo, luego MQTT, luego SQLite, luego IA y notificaciones, y al final la nube |
@@ -75,7 +75,7 @@ El nodo pasó a un Arduino UNO R4 WiFi. La medición de tiempo crítico se movi�
 | En la sustentación faltó dominio técnico sobre el uso y la justificación de las interrupciones | El nodo pasó a hilos de FreeRTOS. La página 06 explica cada hilo y su prioridad, cómo comparten datos, por qué se usan semáforos binarios y qué pasa cuando la red se bloquea ([[06-Diseño de Software]], sección 3) |
 | No era claro en el diseño cómo se visualizaban las alertas ni cómo se desactivaba la alarma física | Se agregaron diagramas de secuencia y de estados para la alerta y para el apagado de la alarma, tanto local como desde la nube ([[07-Diagramas UML]]) |
 | No había un diferenciador frente a los demás equipos | IA de dos capas en la que la estadística decide y el modelo generativo solo explica; envío a la nube con confirmación y reenvío (*store-and-forward*); alarma que no se puede silenciar por accidente y se rearma sola |
-| Las actas describían las actividades de forma superficial | Se levantaron tres actas, con fecha, hora, objetivo, desarrollo y resultado de cada reunión ([[20-Anexos]]). [COMPLETAR: las actas todavía no registran las tareas con responsable por integrante] |
+| Las actas describían las actividades de forma superficial | Las tres actas de este challenge registran objetivo, desarrollo y resultado de cada reunión, y una tabla de tareas con integrante, fecha y resultado ([[20-Anexos]]) |
 | El control de acceso al tablero había quedado parcial | HTTP Basic en todas las rutas del nodo; sin credencial el nodo responde 401 |
 | Pruebas de tablero, fusión y alarma sin registrar | El protocolo de este challenge incluye la cadena completa nodo, gateway, IA y notificaciones, y registra qué se ejecutó y qué no ([[15-Configuración Experimental y Resultados]]) |
 

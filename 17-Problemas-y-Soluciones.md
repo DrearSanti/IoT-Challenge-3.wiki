@@ -2,7 +2,7 @@ Esta página registra los problemas encontrados durante el desarrollo, su causa 
 
 ## 1. Problemas del firmware
 
-Los problemas 1.1 a 1.7 aparecieron en la versión del firmware basada en interrupciones. La versión final, organizada en hilos de FreeRTOS ([[06-Diseño de Software]]), ya no tiene botones, EEPROM ni sensor de luz por frecuencia, así que 1.3, 1.4 y 1.5 dejaron de aplicar.
+Los problemas 1.1 a 1.7 aparecieron mientras se trabajaba sobre el firmware basado en interrupciones. Al final el firmware se escribió desde cero con hilos de FreeRTOS ([[06-Diseño de Software]]); esa versión ya no tiene botones, EEPROM ni sensor de luz por frecuencia, así que 1.3, 1.4 y 1.5 dejaron de aplicar.
 
 ### 1.1 El `loop()` pasaba casi todo el tiempo esperando a la radio
 
@@ -90,9 +90,17 @@ El sistema se comportó como estaba diseñado: las lecturas inválidas no entrar
 
 Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código de error de MQTT. `MQTT error 5` significa que el usuario o la clave no coinciden con los de Mosquitto; `MQTT error -2`, que la IP del broker está mal o que la Pi y el Arduino están en redes distintas (`gateway/RASPBERRY_SETUP.md`).
 
-### 3.1.1 Cambio de nombre y clave del Wi-Fi
+### 3.1.1 La Raspberry Pi no se conectaba a otro punto de acceso
 
-[COMPLETAR: qué red se usaba antes, qué falló, qué dispositivo no conectaba y por qué se cambiaron el nombre y la clave. En la versión final la red está compilada en el firmware, así que cada cambio obliga a recompilar el nodo.]
+**Síntoma.** Al intentar configurar la Raspberry Pi con otro punto de acceso, no quedaba conectada.
+
+**Primera hipótesis.** Se pensó que la microSD estaba mal configurada y se compró una nueva para empezar de cero.
+
+**Causa.** La microSD no era el problema: el teléfono que hacía de punto de acceso no tenía los datos móviles funcionando, así que esa red no daba conexión.
+
+**Solución.** Se volvió a la red con la que el equipo había trabajado. El punto de acceso se configuró con el mismo nombre (SSID) y la misma clave de la red doméstica de uno de los integrantes, y la Raspberry Pi se conectó sola. En la versión final la red también está compilada en el firmware del nodo, así que cada cambio de red obliga a recompilarlo.
+
+**Lección.** Antes de reconfigurar un equipo, comprobar que la red tenga salida a internet.
 
 ### 3.2 La IP de la Pi cambia
 
@@ -187,7 +195,7 @@ Al cambiar el modelo y los umbrales, varias partes de la documentación y de los
 | Sensores en −1 | Hardware | [COMPLETAR] |
 | Índice de luz fuera de escala | Hardware | Resuelto: se cambió el TCS230 por un panel solar |
 | Avisos repetidos en Telegram | Gateway | [COMPLETAR] |
-| Cambio de nombre y clave del Wi-Fi | Entorno | [COMPLETAR] |
+| La Pi no se conectaba a otro punto de acceso | Entorno | Resuelto |
 | Batería del nodo | Hardware | [COMPLETAR] |
 | Aislamiento de clientes en la red | Entorno | Resuelto |
 | Cuota de la plataforma | Gateway | Resuelto |

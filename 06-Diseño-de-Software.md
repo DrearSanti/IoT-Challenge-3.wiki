@@ -22,7 +22,7 @@ Esta página describe el firmware del nodo: cómo se reparte el trabajo en hilos
 
 ## 2. Organización en hilos
 
-`setup()` inicia el puerto serie, los pines, el LCD y el BME280, crea dos semáforos y tres hilos, y arranca el planificador con `vTaskStartScheduler()`. Desde ese momento el `loop()` no se usa.
+El firmware de este challenge se escribió desde cero; del Challenge #2 se conservó el hardware, con el TCS230 cambiado por el panel solar. `setup()` inicia el puerto serie, los pines, el LCD y el BME280, crea dos semáforos y tres hilos, y arranca el planificador con `vTaskStartScheduler()`. Desde ese momento el `loop()` no se usa.
 
 | Hilo | Prioridad | Periodo | Qué hace | Pila |
 |---|---|---|---|---|

@@ -26,18 +26,18 @@ Esta página presenta las restricciones identificadas, agrupadas en seis dimensi
 
 ## 2. Restricciones económicas
 
-El nodo reutiliza los módulos de los challenges anteriores. La compra nueva de esta etapa es la Raspberry Pi. Los servicios externos se usan en sus planes gratuitos: Ubidots en plan académico, Groq en plan gratuito y Telegram sin costo.
+El nodo reutiliza los módulos de los challenges anteriores. Las compras nuevas de esta etapa fueron el panel solar y una tarjeta microSD; la Raspberry Pi fue prestada. Los servicios externos se usan en sus planes gratuitos: Ubidots en plan académico, Groq en plan gratuito y Telegram sin costo.
 
 | Componente | Cantidad | Costo aproximado (COP) |
 |---|---|---|
 | Arduino UNO R4 WiFi | 1 | $ 80.000 |
 | BME280 | 1 | $ 24.000 |
 | AJ-SR04M | 1 | $ 35.000 |
-| Panel solar pequeño | 1 | [COMPLETAR: costo] |
+| Panel solar de 5 V y 3 mA | 1 | $ 22.000 |
 | LCD 16x2 con I2C | 1 | $ 21.000 |
 | LEDs, resistencias, pulsadores, cables, protoboard | Varios | $ 65.000 |
-| Raspberry Pi, tarjeta microSD y fuente | 1 | [COMPLETAR: costo] |
-| **Total** | | [COMPLETAR: total] |
+| Raspberry Pi 5 de 8 GB (prestada), tarjeta microSD y fuente | 1 | Unos 200 USD por la Raspberry Pi. [COMPLETAR: costo de la microSD y la fuente] |
+| **Total** | | $ 247.000 en el nodo, más la Raspberry Pi |
 
 El costo recurrente del prototipo es la energía y la conexión a internet del gateway. En un despliegue real habría que sumar el plan de la plataforma en la nube si se superan las cuotas gratuitas ([[14-Modelo de Negocio]]).
 

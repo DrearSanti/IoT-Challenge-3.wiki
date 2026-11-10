@@ -32,11 +32,11 @@ El estado de cada prueba está en las tablas de la sección 4 de [[15-Configurac
 
 | Grupo | Pruebas | Estado |
 |---|---|---|
-| Nodo | P1 a P5 | [COMPLETAR] |
-| Gateway | P6 a P9 | [COMPLETAR] |
-| Notificaciones e IA | P10 a P13 | [COMPLETAR] |
-| Nube | P14 a P16 | [COMPLETAR] |
-| Tolerancia a fallas | P17 | [COMPLETAR] |
+| Nodo | P1 a P5 | Ejecutadas; faltan registrar los resultados de P2, P3 y P5 |
+| Gateway | P6 a P9 | Ejecutadas; faltan registrar los resultados de P7 y P9 |
+| Notificaciones e IA | P10 a P13 | Ejecutadas; falta registrar el resultado de P13 |
+| Nube | P14 a P16 | Ejecutadas; P14 con capturas, faltan los resultados de P15 y P16 |
+| Tolerancia a fallas | P17 | Ejecutada; falta registrar el resultado |
 
 ## 3. Deficiencias identificadas
 
@@ -88,7 +88,7 @@ El diseño admite varios nodos, pero solo se probó con uno.
 | Integración de extremo a extremo | Buena | Nodo, gateway, IA y notificaciones probados juntos |
 | Rigor cuantitativo | Bajo | Faltan repeticiones, latencias y errores medidos |
 | Pruebas de falla | Aceptable | Diseñadas; no todas ejecutadas |
-| Validación en condiciones reales | Baja | Laboratorio y simulador |
+| Validación en condiciones reales | Baja | Entorno controlado, simulador y una prueba en un lago |
 
 ## 5. Qué se haría distinto
 
@@ -96,4 +96,4 @@ El diseño admite varios nodos, pero solo se probó con uno.
 - Registrar cada prueba con captura y hora en el momento de ejecutarla.
 - Medir la latencia de la alerta de extremo a extremo con marcas de tiempo, que ya existen en SQLite.
 - Dejar el sistema corriendo una noche completa con el tanque de prueba perdiendo agua a ritmo conocido, y comparar la predicción con el vaciado real.
-- Calibrar el panel solar a pleno sol y repetir la caracterización de los sensores en el montaje definitivo.
+- Comparar el panel solar con un piranómetro y repetir la caracterización de los sensores en el montaje definitivo.

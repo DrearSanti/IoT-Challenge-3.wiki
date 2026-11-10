@@ -1,46 +1,54 @@
 ## 1. Roles, actividades y contribuciones del equipo
 
-[COMPLETAR: revisar y ajustar esta sección. Está redactada a partir del reparto del video y debe reflejar lo que hizo cada uno.]
-
-### Esteban Sequeda
-
-Rol principal: gateway, módulo de IA y plataforma en la nube.
-
-Actividades:
-- [COMPLETAR: actividades concretas con fecha, por ejemplo instalación de Mosquitto y del servicio, desarrollo de `gateway.py`, integración con Groq, Telegram y Ubidots.]
-
-### Santiago Pulido
-
-Rol principal: hardware y firmware del nodo.
-
-Actividades:
-- [COMPLETAR: actividades concretas con fecha, por ejemplo cliente MQTT del firmware, ajuste de las interrupciones, autenticación del tablero, montaje y cableado.]
+Esta sección sale de las tablas de tareas por integrante de las actas (sección 2).
 
 ### Santiago Escobar
 
-Rol principal: arquitectura, integración, validación y documentación.
+Rol principal: gateway, montaje, documentación y pruebas del gateway.
 
 Actividades:
-- [COMPLETAR: actividades concretas con fecha, por ejemplo arquitectura del sistema, repositorio y wiki, protocolo de pruebas, análisis de la retroalimentación del Challenge #2.]
+- Hasta el 5 de noviembre: Raspberry Pi como gateway (instalación, Mosquitto con usuario y clave, temas MQTT y `gateway.py` con SQLite e hilos). Cumplida.
+- Hasta el 9 de noviembre: montaje del nodo en la carcasa impresa en 3D, reenvío de datos sin internet, guía de la Raspberry Pi, repositorio y wiki. Cumplida.
+- 9 de noviembre: pruebas de MQTT, broker, SQLite, agregados y tolerancia a fallas (P6 a P9, P16 y P17).
+
+### Santiago Pulido
+
+Rol principal: hardware del nodo y lógica de fusión.
+
+Actividades:
+- Hasta el 5 de noviembre: cableado de los sensores, la LCD y el semáforo, ISR del reloj, del eco y de la luz y botones por sondeo, en la versión con interrupciones anterior al firmware final. Cumplida.
+- Hasta el 9 de noviembre: lógica de fusión, VPD, índice de sequía y alarma con rearme automático; diagnóstico de las lecturas en −1 y del índice de luz. Cumplida.
+- 9 de noviembre: pruebas de LCD, fusión y alarma (P1, P2 y P5).
+
+### Esteban Sequeda
+
+Rol principal: comunicación del nodo, módulo de IA, notificaciones y nube.
+
+Actividades:
+- Hasta el 5 de noviembre: cliente MQTT del Arduino (telemetría, alertas, estado y comandos) y tablero local con usuario y clave. Cumplida.
+- Hasta el 9 de noviembre: módulo de IA, bot de Telegram, integración con Ubidots y red de pruebas en 2,4 GHz. IA y Telegram probados; Ubidots quedó esperando el token.
+- 9 de noviembre: pruebas de login, apagado de la alarma, notificaciones, IA y nube (P3, P4 y P10 a P15).
+
+[COMPLETAR: quién escribió la versión final del firmware con hilos de FreeRTOS, que se hizo desde cero.]
 
 ### Actividades conjuntas
 
 - Pruebas de integración del sistema completo.
 - Revisión cruzada de la wiki.
-- Producción del video demostrativo.
+- Producción del video demostrativo y preparación de la sustentación del 10 de noviembre.
 
 ### Matriz de responsabilidades
 
 | Actividad | Responsable | Apoyo |
 |---|---|---|
-| Firmware: hilos, MQTT y tablero local | [COMPLETAR] | |
-| Hardware y montaje | [COMPLETAR] | |
-| Gateway: Mosquitto, SQLite e hilos | [COMPLETAR] | |
-| Módulo de IA | [COMPLETAR] | |
-| Plataforma en la nube y notificaciones | [COMPLETAR] | |
+| Firmware: hilos, MQTT y tablero local | Esteban Sequeda (MQTT y tablero) | Santiago Pulido (sensores y fusión) |
+| Hardware y montaje | Santiago Pulido (cableado) | Santiago Escobar (montaje en la carcasa) |
+| Gateway: Mosquitto, SQLite e hilos | Santiago Escobar | |
+| Módulo de IA | Esteban Sequeda | |
+| Plataforma en la nube y notificaciones | Esteban Sequeda | |
 | Arquitectura y diagramas UML | [COMPLETAR] | |
-| Protocolo de pruebas y resultados | [COMPLETAR] | Equipo completo |
-| Documentación y repositorio | [COMPLETAR] | |
+| Protocolo de pruebas y resultados | Equipo completo, repartido por pruebas | |
+| Documentación y repositorio | Santiago Escobar | |
 | Video demostrativo | Equipo completo | |
 
 ## 2. Actas de reunión
@@ -51,9 +59,9 @@ Las actas registran, por reunión, la fecha, la hora, los integrantes, el objeti
 |---|---|---|
 | 01 | 26 de octubre de 2026 | División de roles y calendario de reuniones |
 | 02 | 5 de noviembre de 2026 | Revisar los avances de cada integrante, unificar el trabajo para empezar las pruebas y pasar la maqueta a impresión 3D |
-| 03 | [COMPLETAR: el acta dice 9 de septiembre; confirmar si es el 9 de noviembre] | Ajustes finales al prototipo, pruebas con lo agregado en el Challenge #3 y grabación del video |
+| 03 | 9 de noviembre de 2026 | Ajustes finales al prototipo, pruebas con lo agregado en el Challenge #3 y grabación del video |
 
-En las tres reuniones participaron los tres integrantes.
+En las tres reuniones participaron los tres integrantes. Cada acta trae una tabla de tareas por integrante, con fecha y resultado.
 
 ## 3. Código fuente
 
