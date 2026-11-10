@@ -36,7 +36,7 @@ El nodo reutiliza los módulos de los challenges anteriores. Las compras nuevas 
 | Panel solar de 5 V y 3 mA | 1 | $ 22.000 |
 | LCD 16x2 con I2C | 1 | $ 21.000 |
 | LEDs, resistencias, pulsadores, cables, protoboard | Varios | $ 65.000 |
-| Raspberry Pi 5 de 8 GB (prestada), tarjeta microSD y fuente | 1 | Unos 200 USD por la Raspberry Pi. [COMPLETAR: costo de la microSD y la fuente] |
+| Raspberry Pi 5 de 8 GB (prestada), tarjeta microSD y fuente | 1 | Unos 200 USD por la Raspberry Pi; el costo de la microSD y la fuente no se registró |
 | **Total** | | $ 247.000 en el nodo, más la Raspberry Pi |
 
 El costo recurrente del prototipo es la energía y la conexión a internet del gateway. En un despliegue real habría que sumar el plan de la plataforma en la nube si se superan las cuotas gratuitas ([[14-Modelo de Negocio]]).

@@ -41,7 +41,7 @@ Ubidots guarda números. Por eso la recomendación de la IA viaja en el contexto
 
 El plan gratuito tiene un tope diario y por minuto de datos. Para respetarlo, el agregado y los resultados de la IA se suben cada 300 s y el reenvío de pendientes hace una pausa de 20 s entre mensajes.
 
-El código y la guía de instalación asumen unos 4000 datos por día y unos 30 por minuto, con 10 variables por dispositivo; hay que confirmarlo en la cuenta. [COMPLETAR: límites que muestra la cuenta STEM del equipo].
+El código y la guía de instalación asumen unos 4000 datos por día y unos 30 por minuto, con 10 variables por dispositivo. Los límites exactos de la cuenta del equipo no se registraron.
 
 ## 4. Tablero global
 

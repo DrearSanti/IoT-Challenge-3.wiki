@@ -4,7 +4,7 @@ Esta página evalúa críticamente el protocolo de [[15-Configuración Experimen
 
 ### 1.1 Prueba la cadena completa
 
-En el Challenge #2 las pruebas de tablero, fusión y alarma quedaron sin registrar. Este protocolo recorre el camino entero: de la medición en el hilo de sensores al mensaje en el teléfono, pasando por MQTT, la base de datos y la IA.
+En el Challenge #2 las pruebas de tablero, fusión y alarma quedaron sin registrar. Este protocolo recorre el camino entero: de la medición en el nodo al mensaje en el teléfono, pasando por MQTT, la base de datos y la IA.
 
 ### 1.2 Criterios de aceptación definidos antes de probar
 
@@ -32,11 +32,11 @@ El estado de cada prueba está en las tablas de la sección 4 de [[15-Configurac
 
 | Grupo | Pruebas | Estado |
 |---|---|---|
-| Nodo | P1 a P5 | Ejecutadas; faltan registrar los resultados de P2, P3 y P5 |
-| Gateway | P6 a P9 | Ejecutadas; faltan registrar los resultados de P7 y P9 |
-| Notificaciones e IA | P10 a P13 | Ejecutadas; falta registrar el resultado de P13 |
-| Nube | P14 a P16 | Ejecutadas; P14 con capturas, faltan los resultados de P15 y P16 |
-| Tolerancia a fallas | P17 | Ejecutada; falta registrar el resultado |
+| Nodo | P1 a P5 | Ejecutadas; P2 y P5 sin resultado registrado |
+| Gateway | P6 a P9 | Ejecutadas; P7 y P9 sin resultado registrado |
+| Notificaciones e IA | P10 a P13 | Ejecutadas, con resultado registrado |
+| Nube | P14 a P16 | Ejecutadas; P14 con capturas, P15 sin resultado registrado y P16 solo con el caso sin token de Ubidots |
+| Tolerancia a fallas | P17 | Ejecutada, sin resultado registrado |
 
 ## 3. Deficiencias identificadas
 
@@ -70,7 +70,7 @@ Como en los challenges anteriores, los cambios de nivel, calor y luz se provocar
 
 ### 3.8 Seguridad probada de forma básica
 
-Se comprobó que el tablero y el broker rechazan a quien no presenta credencial. No se hicieron pruebas de captura de tráfico ni de fuerza bruta, y el tramo local no usa TLS.
+Se comprobó que el tablero rechaza a quien no presenta credencial (P3); la prueba equivalente del broker (P7) no tiene resultado registrado. No se hicieron pruebas de captura de tráfico ni de fuerza bruta, y el tramo local no usa TLS.
 
 ### 3.9 Estado que no sobrevive a un reinicio
 
@@ -84,10 +84,10 @@ El diseño admite varios nodos, pero solo se probó con uno.
 
 | Aspecto | Valoración | Comentario |
 |---|---|---|
-| Cobertura de requisitos | [COMPLETAR] | Cada requisito tiene al menos una prueba asociada |
+| Cobertura de requisitos | Completa en el diseño, parcial en la evidencia | Cada requisito tiene al menos una prueba asociada; 10 de las 17 pruebas tienen resultado registrado |
 | Integración de extremo a extremo | Buena | Nodo, gateway, IA y notificaciones probados juntos |
 | Rigor cuantitativo | Bajo | Faltan repeticiones, latencias y errores medidos |
-| Pruebas de falla | Aceptable | Diseñadas; no todas ejecutadas |
+| Pruebas de falla | Baja | Diseñadas y ejecutadas según el acta 03, pero sin resultados registrados |
 | Validación en condiciones reales | Baja | Entorno controlado, simulador y una prueba en un lago |
 
 ## 5. Qué se haría distinto

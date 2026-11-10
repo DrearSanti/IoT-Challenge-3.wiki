@@ -20,10 +20,10 @@ Cada prueba tiene un criterio de aceptación fijado antes de ejecutarla.
 
 | Elemento | Detalle |
 |---|---|
-| Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, panel solar, LCD y semáforo, en su carcasa, alimentado con batería externa. La Figura 11 es de la versión anterior, con el TCS230. [COMPLETAR: indicar qué pruebas se hicieron con el firmware entregado de hilos y panel solar] |
+| Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, panel solar, LCD y semáforo, en su carcasa, alimentado con batería externa. Las pruebas del 4 y el 5 de noviembre, y la Figura 11, son de la versión anterior del firmware, con el TCS230, porque el firmware entregado es del 9 de noviembre. No se registró qué pruebas se repitieron con él |
 | Gateway | Raspberry Pi 5 de 8 GB con Mosquitto, `gateway.py` como servicio y SQLite |
 | Red | Punto de acceso de un teléfono en 2,4 GHz con WPA2; nodo, gateway y computador en la misma red |
-| Escenarios | Entorno controlado y un lago. [COMPLETAR: recipiente del entorno controlado y sus dimensiones] |
+| Escenarios | Entorno controlado y un lago. El recipiente del entorno controlado y sus dimensiones no se registraron |
 | Referencia de distancia | Cinta métrica |
 | Herramientas | Monitor Serie, `mosquitto_sub`, `mosquitto_pub`, `sqlite3`, `journalctl`, navegador |
 | Fecha de la corrida | 9 de noviembre de 2026 |
@@ -69,10 +69,10 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 | Prueba | Estado | Observación |
 |---|---|---|
 | P1 | Ejecutada | El LCD mostró temperatura y humedad (23,3 °C y 47,6 % en la Figura 4) y el índice de luz del TCS230 (Figura 11) |
-| P2 | Ejecutada según el acta 03 | [COMPLETAR: descenso aplicado y comportamiento del LED] |
+| P2 | Ejecutada según el acta 03 | Resultado no registrado |
 | P3 | Ejecutada (4 de noviembre) | Sin credencial el nodo respondió 401; con la credencial se abrió el tablero. |
 | P4 | Ejecutada | El apagado desde el tablero local funcionó. No se registró captura del momento del apagado; el botón se ve en la Figura 6 |
-| P5 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
+| P5 | Ejecutada según el acta 03 | Resultado no registrado |
 
 <img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-lcd-indice-luz.jpg?raw=true" width="700" alt="LCD mostrando el índice de luz"/>
 
@@ -89,7 +89,7 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 | Prueba | Estado | Observación |
 |---|---|---|
 | P6 | Ejecutada (5 y 9 de noviembre) | Figuras 12 y 13. El registro del gateway mostró `AERIS-20D0 esta online` el 5 de noviembre a las 11:14 y el 9 de noviembre a las 11:39, y el LCD mostró `MQTT OK` |
-| P7 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
+| P7 | Ejecutada según el acta 03 | Resultado no registrado |
 | P8 | Ejecutada | El ciclo de IA de las 12:00 del 9 de noviembre leyó 47 lecturas válidas de la tabla `lecturas` (Figura 12). No se guardó la salida de la consulta `sqlite3` |
 | P9 | Ejecutada según el acta 03 | Resultado no registrado |
 
@@ -125,27 +125,27 @@ El registro también muestra que en ese momento el gateway no tenía token de Ub
 | Prueba | Estado | Observación |
 |---|---|---|
 | P14 | Ejecutada | Las variables llegaron a Ubidots; la última actualización visible es del 9 de noviembre a las 20:52 (Figuras 7 y 8). No se guardó la consulta de `enviado_nube` |
-| P15 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
+| P15 | Ejecutada según el acta 03 | Resultado no registrado |
 | P16 | Ejecutada según el acta 03 | Sin token configurado, los agregados quedaron en SQLite con `enviado_nube = 0`, que es el comportamiento diseñado para la falta de nube |
 
 ### 4.5 Tolerancia a fallas (P17)
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P17 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
+| P17 | Ejecutada según el acta 03 | Resultado no registrado |
 
 ## 5. Análisis de resultados
 
 ### 5.1 La cadena nodo, gateway, IA y notificación
 
-Las pruebas P6, P8, P10, P11 y P12 recorren la cadena completa: una medición hecha en el hilo de sensores del nodo termina, sin intervención manual, como una fila en la base de datos y como un mensaje en el teléfono de la autoridad. 
+Las pruebas P6, P8, P10, P11 y P12 recorren la cadena completa: una medición del nodo termina, sin intervención manual, como una fila en la base de datos y como un mensaje en el teléfono de la autoridad. 
 ### 5.2 El error de la IA y su corrección
 
 La primera recomendación generada contradecía los datos: con el nivel subiendo, el modelo recomendó actuar ante una pérdida de agua. El cálculo estaba bien; el modelo interpretó mal el signo de un número. Lo corregimos entregándole la tendencia ya resuelta en palabras. Como el modelo no decide nada, el error se quedó en un texto ([[11-Módulo de Inteligencia Artificial]]).
 
 ### 5.3 El dato de luz
 
-Con el TCS230 el índice de luz no servía y además subía el score de riesgo. Se detectó porque el LCD mostraba el valor crudo. En la versión entregada la radiación se mide con un panel solar en W/m² ([[05-Diseño de Hardware]]). [COMPLETAR: verificar que el panel dé valores coherentes con la luz ambiente, por ejemplo cerca de 0 de noche.]
+Con el TCS230 el índice de luz no servía y además subía el score de riesgo. Se detectó porque el LCD mostraba el valor crudo. En la versión entregada la radiación se mide con un panel solar en W/m² ([[05-Diseño de Hardware]]). No se registró una verificación del panel con poca luz o de noche.
 
 ### 5.4 Cumplimiento de requisitos del enunciado
 
@@ -153,19 +153,19 @@ Con el TCS230 el índice de luz no servía y además subía el score de riesgo. 
 |---|---|---|
 | Nivel de agua y variables meteorológicas | Cumple | P1 |
 | Medición y transmisión por ISR o hilos | Cumple | 3 hilos de FreeRTOS en el nodo, 5 hilos en el gateway ([[06-Diseño de Software]], [[10-Gateway IoT y MQTT]]) |
-| Lógica de fusión | [COMPLETAR] | P2 |
-| Alarma física y variables en el dispositivo | Variables: cumple. Alarma: [COMPLETAR] | P1, P2 |
-| Tablero local en servidor embebido | Cumple (P4). Login: [COMPLETAR] | P3, P4 |
-| Acceso restringido local | [COMPLETAR] | P3 |
+| Lógica de fusión | Implementada; prueba sin resultado registrado | P2 |
+| Alarma física y variables en el dispositivo | Variables: cumple. Alarma: implementada; prueba sin resultado registrado | P1, P2 |
+| Tablero local en servidor embebido | Cumple | P3, P4 |
+| Acceso restringido local | Cumple | P3 |
 | Gateway en Raspberry Pi | Cumple | P6 |
 | MQTT entre dispositivo y gateway | Cumple | P6 |
-| Base de datos local y procesamiento | Base de datos: cumple. Procesamiento: [COMPLETAR] | P8, P9 |
+| Base de datos local y procesamiento | Base de datos: cumple. Procesamiento: implementado; prueba sin resultado registrado | P8, P9 |
 | Notificaciones | Cumple | P10, P11 |
-| Módulo de IA | Predicción y recomendación: cumple. Anomalía: [COMPLETAR] | P12, P13 |
-| Desactivar alarmas físicas | Local: cumple. Nube: [COMPLETAR] | P4, P15 |
+| Módulo de IA | Cumple | P12, P13 |
+| Desactivar alarmas físicas | Local: cumple. Nube: implementado; prueba sin resultado registrado | P4, P15 |
 | MQTT entre gateway y plataforma | Cumple | P14 |
 | Tablero global con acceso restringido | Cumple: tablero en Ubidots con cuenta de usuario | P14, Figuras 7 y 8 |
 
 ### 5.5 Síntesis
 
-[COMPLETAR al cerrar las pruebas: dos o tres frases con lo que quedó demostrado y lo que no.]
+Quedó demostrada la cadena que va del nodo al gateway, a la base de datos, a la IA y a Telegram (P6, P8 y P10 a P13), junto con el acceso restringido al tablero local (P3), el apagado local de la alarma (P4) y la llegada de los datos a Ubidots (P14). La alerta de P10 del 5 de noviembre se publicó a mano; los avisos de la Figura 9 sí los generó el nodo `AERIS-20D0`. Las pruebas de fusión y alarma (P2 y P5), del broker sin credencial (P7), de los agregados (P9), del apagado desde la nube (P15) y de tolerancia a fallas (P16 y P17) constan como ejecutadas en el acta 03, pero sus resultados no se registraron, y tampoco qué pruebas se repitieron con el firmware entregado. Esos requisitos están implementados en el código, pero no tienen evidencia de prueba.

@@ -28,7 +28,7 @@ Ante esta situación se ordenaron planes de contingencia para reforzar el monito
 
 ### 3.1 Complementariedad con las redes institucionales
 
-La red del IDEAM trabaja a escala de cuenca y consolida la información de manera periódica. Un reservorio de una vereda puede quedarse sin agua aunque los indicadores generales de la cuenca sigan en niveles normales. El nodo AERIS vigila un solo punto de almacenamiento y reacciona en segundos, una escala que la red oficial no cubre. La complementa; no la reemplaza. El monitoreo de nivel en reservorios con IoT [25] y los nodos con servidor web embebido [26], [27] son líneas de trabajo conocidas; el aporte de AERIS está en unir la fusión de señales, el procesamiento en el borde y la recomendación.
+La red del IDEAM trabaja a escala de cuenca y consolida la información de manera periódica [7]. Un reservorio de una vereda puede quedarse sin agua aunque los indicadores generales de la cuenca sigan en niveles normales. El nodo AERIS vigila un solo punto de almacenamiento y reacciona en segundos, una escala que la red oficial no cubre. La complementa; no la reemplaza. El monitoreo de nivel en reservorios con IoT [25] y los nodos con servidor web embebido [26], [27] son líneas de trabajo conocidas; el aporte de AERIS está en unir la fusión de señales, el procesamiento en el borde y la recomendación.
 
 ### 3.2 Detección de eventos complejos mediante fusión
 

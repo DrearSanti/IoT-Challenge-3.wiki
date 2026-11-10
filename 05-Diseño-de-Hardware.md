@@ -23,7 +23,7 @@ Gateway. El enunciado pide una Raspberry Pi. Como corre Linux, admite Mosquitto,
 
 Sensores. El BME280 y el AJ-SR04M son los mismos desde el Challenge #1: el BME280 integra tres variables en I2C [11] y el AJ-SR04M mide el nivel sin tocar el agua.
 
-Radiación solar. En los challenges anteriores la luz se medía con un TCS230, un sensor de color que entrega un índice sin unidades. En las pruebas de este challenge ese sensor dio lecturas fuera de escala ([[17-Problemas y Soluciones]], sección 2.2). En la versión entregada del nodo la radiación se estima con un panel solar pequeño. La corriente de un panel es casi proporcional a la irradiancia; una resistencia de carga convierte esa corriente en una tensión que lee el conversor analógico en A0, y el firmware la expresa en W/m². Sigue siendo una estimación: el panel no se ha comparado con un piranómetro.
+Radiación solar. En los challenges anteriores la luz se medía con un TCS230 [12], un sensor de color que entrega un índice sin unidades. En las pruebas de este challenge ese sensor dio lecturas fuera de escala ([[17-Problemas y Soluciones]], sección 2.2). En la versión entregada del nodo la radiación se estima con un panel solar pequeño. La corriente de un panel es casi proporcional a la irradiancia; una resistencia de carga convierte esa corriente en una tensión que lee el conversor analógico en A0, y el firmware la expresa en W/m². Sigue siendo una estimación: el panel no se ha comparado con un piranómetro.
 
 Notificación in situ. El LCD rota cinco pantallas con las variables, el riesgo y el estado de la red. El semáforo muestra el estado de un vistazo y el LED rojo es la alarma física.
 

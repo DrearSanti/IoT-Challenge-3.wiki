@@ -46,7 +46,7 @@ El firmware entregado, con hilos de FreeRTOS, lo preparó Esteban Sequeda el 9 d
 | Gateway: Mosquitto, SQLite e hilos | Santiago Escobar | |
 | Módulo de IA | Esteban Sequeda | |
 | Plataforma en la nube y notificaciones | Esteban Sequeda | |
-| Arquitectura y diagramas UML | [COMPLETAR] | |
+| Arquitectura y diagramas UML | Santiago Escobar | |
 | Protocolo de pruebas y resultados | Equipo completo, repartido por pruebas | |
 | Documentación y repositorio | Santiago Escobar | |
 | Video demostrativo | Equipo completo | |

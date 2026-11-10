@@ -144,13 +144,13 @@ Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código d
 
 **Síntoma.** En las pruebas el chat recibió el mismo aviso («riesgo ALTO, score 100,0 %, alarma de nivel: SI») seis veces a las 9:27 p. m. y otra vez a las 9:28 y a las 9:31 (Figura 9 de [[12-Plataforma en la Nube y Notificaciones]]).
 
-**Causa.** El gateway avisa con cada mensaje de alerta que traiga la alarma de nivel encendida, no solo cuando cambia. Así, cualquier alerta repetida se convierte en un aviso repetido. El nodo publica una alerta cada vez que cambia el riesgo, la alarma de nivel o el permiso de la alarma. [COMPLETAR: qué generó las alertas seguidas en esa prueba.]
+**Causa.** El gateway avisa con cada mensaje de alerta que traiga la alarma de nivel encendida, no solo cuando cambia. Así, cualquier alerta repetida se convierte en un aviso repetido. El nodo publica una alerta cada vez que cambia el riesgo, la alarma de nivel o el permiso de la alarma. No se registró qué generó las alertas seguidas en esa prueba.
 
 **Solución propuesta.** Avisar por la alarma de nivel solo cuando pasa de apagada a encendida, igual que ya se hace con el riesgo.
 
 ### 3.7 Batería del nodo
 
-[COMPLETAR: qué se hizo con la batería externa (cambio, reparación o reconexión), su capacidad y si tuvo relación con las lecturas en −1 del 5 de noviembre.]
+En las pruebas el nodo se alimentó con una batería externa por USB-C. No se registró la intervención que se le hizo, su capacidad ni si tuvo relación con las lecturas en −1 del 5 de noviembre.
 
 ## 4. Problemas del módulo de IA
 
@@ -212,9 +212,9 @@ Al cambiar el modelo y los umbrales, varias partes de la documentación y de los
 | Dos gateways corriendo a la vez | Gateway | Resuelto |
 | Escritura fallida de la microSD | Entorno | Resuelto |
 | Índice de luz fuera de escala | Hardware | Resuelto: se cambió el TCS230 por un panel solar |
-| Avisos repetidos en Telegram | Gateway | [COMPLETAR] |
+| Avisos repetidos en Telegram | Gateway | Causa identificada; corrección propuesta, sin aplicar |
 | La Pi no se conectaba a otro punto de acceso | Entorno | Resuelto |
-| Batería del nodo | Hardware | [COMPLETAR] |
+| Batería del nodo | Hardware | Sin registro |
 | Aislamiento de clientes en la red | Entorno | Resuelto |
 | Cuota de la plataforma | Gateway | Resuelto |
 | Pérdida de datos sin internet | Gateway | Resuelto |

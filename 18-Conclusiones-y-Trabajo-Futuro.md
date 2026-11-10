@@ -2,7 +2,7 @@
 
 ### 1.1 Cumplimiento del reto
 
-Se construyó un prototipo funcional que mide nivel de agua y variables meteorológicas en hilos de FreeRTOS, fusiona las señales, alerta en sitio, sirve un tablero local con acceso restringido, publica por MQTT a un gateway en Raspberry Pi que almacena en SQLite y procesa localmente, analiza con un módulo de IA y notifica a la autoridad. Los datos llegan al tablero global de Ubidots ([[15-Configuración Experimental y Resultados]], P14). [COMPLETAR: si se probó el apagado de la alarma desde la nube (P15).]
+Se construyó un prototipo funcional que mide nivel de agua y variables meteorológicas en hilos de FreeRTOS, fusiona las señales, alerta en sitio, sirve un tablero local con acceso restringido, publica por MQTT a un gateway en Raspberry Pi que almacena en SQLite y procesa localmente, analiza con un módulo de IA y notifica a la autoridad. Los datos llegan al tablero global de Ubidots ([[15-Configuración Experimental y Resultados]], P14). El apagado de la alarma desde la nube (P15) consta como probado en el acta 03, pero su resultado no se registró.
 
 ### 1.2 Un sistema por capas que no se cae en cadena
 
