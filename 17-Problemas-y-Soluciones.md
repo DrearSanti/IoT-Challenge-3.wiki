@@ -98,7 +98,7 @@ Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código d
 
 **Causa.** La microSD no era el problema: el teléfono que hacía de punto de acceso no tenía los datos móviles funcionando, así que esa red no daba conexión.
 
-**Solución.** Se volvió a la red con la que el equipo había trabajado. El punto de acceso se configuró con el mismo nombre (SSID) y la misma clave de la red doméstica de uno de los integrantes, y la Raspberry Pi se conectó sola. En la versión final la red también está compilada en el firmware del nodo, así que cada cambio de red obliga a recompilarlo.
+**Solución.** Se volvió a la red con la que el equipo había trabajado. El punto de acceso se configuró con el mismo nombre (SSID) y la misma clave de la red doméstica de Santiago Pulido, y la Raspberry Pi se conectó sola. En la versión final la red también está compilada en el firmware del nodo, así que cada cambio de red obliga a recompilarlo.
 
 **Lección.** Antes de reconfigurar un equipo, comprobar que la red tenga salida a internet.
 
