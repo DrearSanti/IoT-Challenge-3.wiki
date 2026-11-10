@@ -38,7 +38,7 @@ El tablero muestra diez tarjetas: temperatura, humedad, presión, distancia, rad
 
 *Figura 6. Tablero local servido por el nodo el 4 de noviembre de 2026, con la versión anterior del firmware: lecturas en vivo, riesgo de 100 % (ALTO), alertas de nivel y botón «Apagar alarma».*
 
-Esta captura es de la versión anterior del firmware, que todavía guardaba lecturas en EEPROM y tenía pestañas de histórico, Wi-Fi y tema. El tablero del firmware entregado es la página más corta que describe esta sección. [COMPLETAR: captura del tablero del firmware entregado y de la ventana de login]
+Esta captura es de la versión anterior del firmware, que todavía guardaba lecturas en EEPROM y tenía pestañas de histórico, Wi-Fi y tema. El tablero del firmware entregado es la página más corta que describe esta sección. No se registró una captura de ese tablero.
 
 ## 5. Restricción de acceso
 

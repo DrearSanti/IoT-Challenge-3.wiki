@@ -70,8 +70,8 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 |---|---|---|
 | P1 | Ejecutada | El LCD mostró temperatura y humedad (23,3 °C y 47,6 % en la Figura 4) y el índice de luz del TCS230 (Figura 11) |
 | P2 | Ejecutada según el acta 03 | [COMPLETAR: descenso aplicado y comportamiento del LED] |
-| P3 | Ejecutada (4 de noviembre) | Sin credencial el nodo respondió 401; con la credencial se abrió el tablero. [COMPLETAR: captura de la ventana de login] |
-| P4 | Ejecutada | El apagado desde el tablero local funcionó. [COMPLETAR: captura] |
+| P3 | Ejecutada (4 de noviembre) | Sin credencial el nodo respondió 401; con la credencial se abrió el tablero. |
+| P4 | Ejecutada | El apagado desde el tablero local funcionó. No se registró captura del momento del apagado; el botón se ve en la Figura 6 |
 | P5 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 
 <img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-lcd-indice-luz.jpg?raw=true" width="700" alt="LCD mostrando el índice de luz"/>
@@ -90,8 +90,8 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 |---|---|---|
 | P6 | Ejecutada (5 y 9 de noviembre) | Figuras 12 y 13. El registro del gateway mostró `AERIS-20D0 esta online` el 5 de noviembre a las 11:14 y el 9 de noviembre a las 11:39, y el LCD mostró `MQTT OK` |
 | P7 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
-| P8 | Ejecutada | [COMPLETAR: salida de la consulta a `lecturas`] |
-| P9 | Ejecutada según el acta 03 | [COMPLETAR: salida de la consulta a `agregados`] |
+| P8 | Ejecutada | El ciclo de IA de las 12:00 del 9 de noviembre leyó 47 lecturas válidas de la tabla `lecturas` (Figura 12). No se guardó la salida de la consulta `sqlite3` |
+| P9 | Ejecutada según el acta 03 | Resultado no registrado |
 
 <img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/journalctl-gateway-ia.jpg?raw=true" width="700" alt="Registro del servicio aeris-gateway con el ciclo de IA y la notificación"/>
 
@@ -124,7 +124,7 @@ El registro también muestra que en ese momento el gateway no tenía token de Ub
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P14 | Ejecutada | Las variables llegaron a Ubidots; la última actualización visible es del 9 de noviembre a las 20:52 (Figuras 7 y 8). [COMPLETAR: consulta de `enviado_nube`] |
+| P14 | Ejecutada | Las variables llegaron a Ubidots; la última actualización visible es del 9 de noviembre a las 20:52 (Figuras 7 y 8). No se guardó la consulta de `enviado_nube` |
 | P15 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 | P16 | Ejecutada según el acta 03 | Sin token configurado, los agregados quedaron en SQLite con `enviado_nube = 0`, que es el comportamiento diseñado para la falta de nube |
 

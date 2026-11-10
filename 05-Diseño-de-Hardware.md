@@ -138,5 +138,3 @@ Se reutilizó la carcasa impresa de los challenges anteriores. Adentro van el Ar
 <img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-panel-solar.jpg?raw=true" width="700" alt="Carcasa del nodo con el panel solar en la tapa"/>
 
 *Figura 5. Carcasa del nodo con el panel solar en la tapa; adentro se ven el LCD, la protoboard y el Arduino.*
-
-[COMPLETAR: foto de la Raspberry Pi usada como gateway, con el formato de figura de esta página]
