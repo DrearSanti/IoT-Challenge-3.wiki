@@ -75,7 +75,7 @@ El nodo pasó a un Arduino UNO R4 WiFi. La medición de tiempo crítico se movi�
 | En la sustentación faltó dominio técnico sobre el uso y la justificación de las interrupciones | El nodo pasó a hilos de FreeRTOS. La página 06 explica cada hilo y su prioridad, cómo comparten datos, por qué se usan semáforos binarios y qué pasa cuando la red se bloquea ([[06-Diseño de Software]], sección 3) |
 | No era claro en el diseño cómo se visualizaban las alertas ni cómo se desactivaba la alarma física | Se agregaron diagramas de secuencia y de estados para la alerta y para el apagado de la alarma, tanto local como desde la nube ([[07-Diagramas UML]]) |
 | No había un diferenciador frente a los demás equipos | IA de dos capas en la que la estadística decide y el modelo generativo solo explica; envío a la nube con confirmación y reenvío (*store-and-forward*); alarma que no se puede silenciar por accidente y se rearma sola |
-| Las actas describían las actividades de forma superficial | Las actas de este challenge registran tarea, responsable, fecha y resultado por integrante ([[20-Anexos]]) |
+| Las actas describían las actividades de forma superficial | Se levantaron tres actas, con fecha, hora, objetivo, desarrollo y resultado de cada reunión ([[20-Anexos]]). [COMPLETAR: las actas todavía no registran las tareas con responsable por integrante] |
 | El control de acceso al tablero había quedado parcial | HTTP Basic en todas las rutas del nodo; sin credencial el nodo responde 401 |
 | Pruebas de tablero, fusión y alarma sin registrar | El protocolo de este challenge incluye la cadena completa nodo, gateway, IA y notificaciones, y registra qué se ejecutó y qué no ([[15-Configuración Experimental y Resultados]]) |
 

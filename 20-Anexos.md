@@ -45,9 +45,15 @@ Actividades:
 
 ## 2. Actas de reunión
 
-Las actas registran, por reunión, los temas tratados, las tareas asignadas con responsable y fecha, y el resultado de las tareas de la reunión anterior.
+Las actas registran, por reunión, la fecha, la hora, los integrantes, el objetivo, el desarrollo y el resultado. Están en [`docs/Actas_Reuniones_Challenge3.docx`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/Actas_Reuniones_Challenge3.docx).
 
-- [COMPLETAR: enlace al PDF de actas en `docs/`]
+| Acta | Fecha | Objetivo |
+|---|---|---|
+| 01 | 26 de octubre de 2026 | División de roles y calendario de reuniones |
+| 02 | 5 de noviembre de 2026 | Revisar los avances de cada integrante, unificar el trabajo para empezar las pruebas y pasar la maqueta a impresión 3D |
+| 03 | [COMPLETAR: el acta dice 9 de septiembre; confirmar si es el 9 de noviembre] | Ajustes finales al prototipo, pruebas con lo agregado en el Challenge #3 y grabación del video |
+
+En las tres reuniones participaron los tres integrantes.
 
 ## 3. Código fuente
 
@@ -137,7 +143,7 @@ Las credenciales no se publican en esta wiki ni en el repositorio.
 
 ## 5. Video demostrativo
 
-[COMPLETAR: enlace del video]
+[Video demostrativo del Challenge #3](https://youtu.be/ds-GCTPEw4A). Según el acta 03, aparecen los tres integrantes.
 
 ## 6. Material complementario
 

@@ -117,13 +117,13 @@ Los roles, actividades y contribuciones de cada integrante están en [[20-Anexos
 
 ## Link del video demostrativo
 
-[COMPLETAR: enlace del video]
+[Video demostrativo del Challenge #3](https://youtu.be/ds-GCTPEw4A)
 
 ## Actas de reunión
 
 Las actas de las reuniones del equipo están en el repositorio, en la carpeta `docs/`:
 
-- [COMPLETAR: enlace al PDF de actas del Challenge #3]
+- [Actas de reunión del Challenge #3](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/Actas_Reuniones_Challenge3.docx)
 
 ## Nota
 

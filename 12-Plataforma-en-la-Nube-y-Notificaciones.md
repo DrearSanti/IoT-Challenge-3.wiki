@@ -49,9 +49,9 @@ El código y la guía de instalación asumen unos 4000 datos por día y unos 30 
 
 *Figura 7. Tablero global en Ubidots el 9 de noviembre de 2026: dos indicadores con su último valor (20:52) y la gráfica histórica de varias variables.*
 
-[COMPLETAR: captura del tablero con los indicadores rotulados (distancia al agua, temperatura y riesgo), guardada como `docs/img/ubidots-tablero-variables.jpg`]
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/ubidots-tablero-variables.jpg?raw=true" width="700" alt="Indicadores de distancia al agua y temperatura en Ubidots"/>
 
-`*Figura 8. Indicadores de distancia al agua, temperatura y riesgo en el tablero global.*`
+*Figura 8. Indicadores de distancia al agua (32,48 cm) y temperatura (23,62 °C) en el tablero global.*
 
 Contenido del tablero:
 
@@ -104,9 +104,9 @@ El enunciado pide que las autoridades reciban notificaciones ante cualquier even
 | Alerta de riesgo | Mensaje en `aeris/<id>/alerta` con alarma de nivel, o cambio del riesgo a medio o alto | Riesgo, score y si hay alarma de nivel |
 | Recomendación de la IA | Ciclo de IA con anomalía o vaciado estimado en menos de 24 h | Texto de la recomendación con la hora |
 
-[COMPLETAR: captura del chat del bot «AERIS Alertas», guardada como `docs/img/telegram-alertas.jpg`]
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/telegram-alertas.jpg?raw=true" width="700" alt="Avisos del bot AERIS Alertas en Telegram"/>
 
-`*Figura 9. Avisos de riesgo alto con alarma de nivel en el chat del bot de Telegram.*`
+*Figura 9. Avisos de riesgo alto con alarma de nivel del nodo AERIS-20D0 en el chat del bot «AERIS Alertas».*
 
 [COMPLETAR: capturas del aviso de desconexión y de una recomendación de la IA]
 
