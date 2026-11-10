@@ -20,7 +20,7 @@ Cada prueba tiene un criterio de aceptación fijado antes de ejecutarla.
 
 | Elemento | Detalle |
 |---|---|
-| Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, panel solar, LCD y semáforo, en su carcasa, alimentado con batería externa. La Figura 11 es de la versión anterior, con el TCS230. [COMPLETAR: indicar qué pruebas se hicieron con el firmware final de hilos y panel solar] |
+| Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, panel solar, LCD y semáforo, en su carcasa, alimentado con batería externa. La Figura 11 es de la versión anterior, con el TCS230. [COMPLETAR: indicar qué pruebas se hicieron con el firmware entregado de hilos y panel solar] |
 | Gateway | Raspberry Pi 5 de 8 GB con Mosquitto, `gateway.py` como servicio y SQLite |
 | Red | Punto de acceso de un teléfono en 2,4 GHz con WPA2; nodo, gateway y computador en la misma red |
 | Escenarios | Entorno controlado y un lago. [COMPLETAR: recipiente del entorno controlado y sus dimensiones] |
@@ -70,7 +70,7 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 |---|---|---|
 | P1 | Ejecutada | El LCD mostró temperatura y humedad (23,3 °C y 47,6 % en la Figura 4) y el índice de luz del TCS230 (Figura 11) |
 | P2 | Ejecutada según el acta 03 | [COMPLETAR: descenso aplicado y comportamiento del LED] |
-| P3 | Ejecutada según el acta 03 | [COMPLETAR: captura de la ventana de login] |
+| P3 | Ejecutada (4 de noviembre) | Sin credencial el nodo respondió 401; con la credencial se abrió el tablero. [COMPLETAR: captura de la ventana de login] |
 | P4 | Ejecutada | El apagado desde el tablero local funcionó. [COMPLETAR: captura] |
 | P5 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 
@@ -80,7 +80,7 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 
 Sobre el índice de luz: el valor de la Figura 11 (64 516) es muy alto frente al umbral de 300 unidades con el que la fusión normaliza la luz. La causa más probable es que los LEDs blancos del propio módulo TCS230, que se ven encendidos dentro de la carcasa en las Figuras 1 y 2, iluminan el sensor; en ese caso la lectura no representa la luz ambiente y el término de luz del score queda saturado. No se descarta un problema en el conteo de periodos; queda por verificar con el sensor destapado y los LEDs apagados. Se trata en [[17-Problemas y Soluciones]].
 
-Sobre el ultrasonido: en la sesión del 5 de noviembre el ultrasonido y el sensor de luz reportaron −1 (lectura inválida). El firmware los trató como se diseñó: no entraron al score y el gateway las habría marcado como inválidas. La causa se buscó en el cableado y la alimentación. [COMPLETAR: causa encontrada y si quedó resuelta el 9 de noviembre]
+Sobre el ultrasonido: en la sesión del 5 de noviembre el ultrasonido y el sensor de luz reportaron −1 (lectura inválida). El firmware los trató como se diseñó: no entraron al score y el gateway las habría marcado como inválidas. Que fallaran dos sensores a la vez apunta a algo compartido, como un GND o los 5 V sueltos en la protoboard, pero la causa no se confirmó. Después de revisar el cableado, el 9 de noviembre el ultrasonido volvió a leer (279 cm y 127 cm).
 
 La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos módulos: error absoluto promedio de 2,16 cm en distancia entre 30 y 200 cm, y temperatura con una diferencia de +1,5 °C frente a la referencia. Esa caracterización no se repitió.
 
@@ -88,7 +88,7 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P6 | Ejecutada | El gateway registró el nodo `AERIS-20D0` como `online` y recibió telemetría |
+| P6 | Ejecutada (5 y 9 de noviembre) | El registro del gateway mostró `AERIS-20D0 esta online` el 5 de noviembre a las 11:14 y el 9 de noviembre a las 11:39, y el LCD mostró `MQTT OK` |
 | P7 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 | P8 | Ejecutada | [COMPLETAR: salida de la consulta a `lecturas`] |
 | P9 | Ejecutada según el acta 03 | [COMPLETAR: salida de la consulta a `agregados`] |
@@ -99,10 +99,10 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P10 | Ejecutada | Llegaron los avisos de riesgo alto con alarma de nivel del nodo `AERIS-20D0` (Figura 9). El mismo aviso llegó varias veces seguidas ([[17-Problemas y Soluciones]], sección 3.6) |
-| P11 | Ejecutada | Llegó el mensaje de desconexión |
-| P12 | Ejecutada | La recomendación llegó a Telegram. En una primera corrida el modelo interpretó mal el signo de la tasa; se corrigió y se repitió |
-| P13 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
+| P10 | Ejecutada | El 5 de noviembre a las 11:36 llegó una alerta de riesgo ALTO (score 80 %) generada con `mosquitto_pub`, es decir, publicada a mano y no por el nodo. Después llegaron los avisos de riesgo alto con alarma de nivel del nodo `AERIS-20D0` (Figura 9). El mismo aviso llegó varias veces seguidas ([[17-Problemas y Soluciones]], sección 3.6) |
+| P11 | Ejecutada (5 de noviembre) | A las 11:19 llegó a Telegram el aviso de que el dispositivo se desconectó, generado por el *Last Will* |
+| P12 | Ejecutada (9 de noviembre) | A las 11:54 el modelo interpretó mal el signo: con una tasa de −390 cm/h dijo que el tanque perdía agua. Se corrigió la instrucción y a las 12:00 la recomendación fue correcta («nivel subiendo, sin pérdidas») y llegó a Telegram |
+| P13 | Ejecutada con el simulador | El pico de 8 cm se detectó como anomalía con z = 16,18 |
 
 [COMPLETAR: capturas de los mensajes de Telegram y una línea real del registro de IA]
 
@@ -131,7 +131,7 @@ La primera recomendación generada contradecía los datos: con el nivel subiendo
 
 ### 5.3 El dato de luz
 
-Con el TCS230 el índice de luz no servía y además subía el score de riesgo. Se detectó porque el LCD mostraba el valor crudo. En la versión final la radiación se mide con un panel solar en W/m² ([[05-Diseño de Hardware]]). [COMPLETAR: verificar que el panel dé valores coherentes con la luz ambiente, por ejemplo cerca de 0 de noche.]
+Con el TCS230 el índice de luz no servía y además subía el score de riesgo. Se detectó porque el LCD mostraba el valor crudo. En la versión entregada la radiación se mide con un panel solar en W/m² ([[05-Diseño de Hardware]]). [COMPLETAR: verificar que el panel dé valores coherentes con la luz ambiente, por ejemplo cerca de 0 de noche.]
 
 ### 5.4 Cumplimiento de requisitos del enunciado
 

@@ -10,7 +10,8 @@ Se distinguen dos usos. El primero es la IA **como herramienta de apoyo** del eq
 |---|---|---|
 | Claude (Anthropic) | Santiago Escobar | Análisis del enunciado, la rúbrica y la retroalimentación del Challenge #2; organización del repositorio; redacción y estructura de la wiki a partir del código, del resumen técnico del equipo y de la wiki del Challenge #2; diagramas en Mermaid |
 | Claude (Anthropic) | Esteban Sequeda | Auditoría técnica del proyecto el 9 de noviembre: contraste de la wiki con `gateway.py` y la guía de la Raspberry Pi, matriz de requisitos, lista de pendientes y el documento `CHALLENGE_3_IOT_DOCUMENTACION_COMPLETA.md` |
-| Claude (Anthropic) | [COMPLETAR: quién] | [COMPLETAR: apoyo en el desarrollo del gateway y del firmware, si aplica] |
+| Claude (Anthropic) | Esteban Sequeda | Generación del firmware del nodo con hilos de FreeRTOS (`AERIS_Simple.ino`, hoy `MonitorHidrico_LOCAL.ino`) el 9 de noviembre. Esteban lo compiló y lo cargó en el UNO R4 WiFi; un error de compilación llevó a cambiar el mutex por un semáforo binario |
+| [COMPLETAR: herramienta] | [COMPLETAR: quién] | [COMPLETAR: apoyo en el desarrollo del gateway, si aplica] |
 | Cursor | [COMPLETAR: quién y con qué modelo] | [COMPLETAR: para qué] |
 
 ## 2. Instrucciones enviadas
@@ -54,7 +55,7 @@ Cómo se usó el resultado: del documento se tomaron la relación con el artícu
 
 ## 4. Aplicación a la solución
 
-La IA se usó para **organizar y redactar la documentación**, para identificar brechas frente al enunciado y a la retroalimentación del challenge anterior, y como apoyo en la escritura y depuración de código. [COMPLETAR: precisar qué partes del código tuvieron apoyo de IA.] Las decisiones de diseño, el montaje, las pruebas y la validación son del equipo.
+La IA se usó para **organizar y redactar la documentación**, para identificar brechas frente al enunciado y a la retroalimentación del challenge anterior, y como apoyo en la escritura y depuración de código. El firmware del nodo se generó con Claude a pedido de Esteban Sequeda y él lo compiló, lo corrigió y lo cargó ([[06-Diseño de Software]]). [COMPLETAR: si el gateway tuvo apoyo de IA.] Las decisiones de diseño, el montaje, las pruebas y la validación son del equipo.
 
 ## 5. Declaración de autoría
 

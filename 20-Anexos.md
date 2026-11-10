@@ -16,7 +16,7 @@ Actividades:
 Rol principal: hardware del nodo y lógica de fusión.
 
 Actividades:
-- Hasta el 5 de noviembre: cableado de los sensores, la LCD y el semáforo, ISR del reloj, del eco y de la luz y botones por sondeo, en la versión con interrupciones anterior al firmware final. Cumplida.
+- Hasta el 5 de noviembre: cableado de los sensores, la LCD y el semáforo, ISR del reloj, del eco y de la luz y botones por sondeo, en la versión con interrupciones anterior al firmware entregado. Cumplida.
 - Hasta el 9 de noviembre: lógica de fusión, VPD, índice de sequía y alarma con rearme automático; diagnóstico de las lecturas en −1 y del índice de luz. Cumplida.
 - 9 de noviembre: pruebas de LCD, fusión y alarma (P1, P2 y P5).
 
@@ -29,7 +29,7 @@ Actividades:
 - Hasta el 9 de noviembre: módulo de IA, bot de Telegram, integración con Ubidots y red de pruebas en 2,4 GHz. IA y Telegram probados; Ubidots quedó esperando el token.
 - 9 de noviembre: pruebas de login, apagado de la alarma, notificaciones, IA y nube (P3, P4 y P10 a P15).
 
-[COMPLETAR: quién escribió la versión final del firmware con hilos de FreeRTOS, que se hizo desde cero.]
+El firmware entregado, con hilos de FreeRTOS, lo preparó Esteban Sequeda el 9 de noviembre con apoyo de IA ([[19-Uso de IA]]); él lo compiló y lo cargó.
 
 ### Actividades conjuntas
 
@@ -156,4 +156,4 @@ Las credenciales no se publican en esta wiki ni en el repositorio.
 ## 6. Material complementario
 
 - Wiki del [Challenge #1](https://github.com/DrearSanti/IoT-Challenge-1/wiki) y del [Challenge #2](https://github.com/DrearSanti/IoT-Challenge-2/wiki).
-- Esquemático: [COMPLETAR: enlace al archivo en `docs/`].
+- Esquemático: diagrama de conexiones y mapa de pines en [[05-Diseño de Hardware]].

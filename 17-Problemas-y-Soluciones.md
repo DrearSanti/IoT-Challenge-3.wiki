@@ -20,7 +20,7 @@ Los problemas 1.1 a 1.7 aparecieron mientras se trabajaba sobre el firmware basa
 
 **Causa.** Cada intento de conexión MQTT bloquea el `loop()` hasta que vence el tiempo de espera, y los intentos eran seguidos.
 
-**Solución.** En la versión con interrupciones: reintento con espera progresiva de 15, 30, 60 y 120 s. En la versión final el intento de conexión bloquea solo el hilo de red: los sensores, los LEDs y el LCD siguen funcionando, y el reintento es cada 10 s.
+**Solución.** En la versión con interrupciones: reintento con espera progresiva de 15, 30, 60 y 120 s. En la versión entregada el intento de conexión bloquea solo el hilo de red: los sensores, los LEDs y el LCD siguen funcionando, y el reintento es cada 10 s.
 
 ### 1.3 El nodo olvidaba el broker al reiniciarse
 
@@ -64,9 +64,9 @@ Los problemas 1.1 a 1.7 aparecieron mientras se trabajaba sobre el firmware basa
 
 **Síntoma.** En la sesión del 5 de noviembre los dos sensores reportaron lectura inválida.
 
-**Causa.** [COMPLETAR: causa encontrada (cableado o alimentación)].
+**Causa.** No se confirmó. Como fallaron dos sensores al mismo tiempo, la hipótesis es una conexión compartida suelta en la protoboard (GND o 5 V).
 
-**Solución.** [COMPLETAR].
+**Solución.** Se revisó el cableado. El 9 de noviembre el ultrasonido volvió a leer (279 cm y 127 cm).
 
 El sistema se comportó como estaba diseñado: las lecturas inválidas no entraron al score ni a los agregados.
 
@@ -76,7 +76,7 @@ El sistema se comportó como estaba diseñado: las lecturas inválidas no entrar
 
 **Causa probable.** Los LEDs blancos del módulo TCS230 quedan encendidos dentro de la carcasa e iluminan el propio sensor.
 
-**Solución.** En la versión final del nodo la radiación se mide con un panel solar en A0 ([[05-Diseño de Hardware]]).
+**Solución.** En la versión entregada del nodo la radiación se mide con un panel solar en A0 ([[05-Diseño de Hardware]]).
 
 ## 3. Problemas del gateway
 
@@ -98,21 +98,35 @@ Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código d
 
 **Causa.** La microSD no era el problema: el teléfono que hacía de punto de acceso no tenía los datos móviles funcionando, así que esa red no daba conexión.
 
-**Solución.** Se volvió a la red con la que el equipo había trabajado. El punto de acceso se configuró con el mismo nombre (SSID) y la misma clave de la red doméstica de Santiago Pulido, y la Raspberry Pi se conectó sola. En la versión final la red también está compilada en el firmware del nodo, así que cada cambio de red obliga a recompilarlo.
+**Solución.** Se volvió a la red con la que el equipo había trabajado. El punto de acceso se configuró con el mismo nombre (SSID) y la misma clave de la red doméstica de Santiago Pulido, y la Raspberry Pi se conectó sola. En la versión entregada la red también está compilada en el firmware del nodo, así que cada cambio de red obliga a recompilarlo.
 
 **Lección.** Antes de reconfigurar un equipo, comprobar que la red tenga salida a internet.
 
+### 3.1.2 Escritura fallida de la microSD
+
+**Síntoma.** Una escritura de la imagen del sistema en la microSD falló en Raspberry Pi Imager, y con la segunda imagen la contraseña configurada no coincidía.
+
+**Solución.** Se reformateó la tarjeta en FAT32 y se volvió a grabar la imagen.
+
 ### 3.2 La IP de la Pi cambia
 
-**Síntoma.** Según el orden de conexión, la Pi recibía otra IP y el nodo publicaba a una dirección equivocada.
+**Síntoma.** Según el orden de conexión al punto de acceso, la Pi recibía otra IP (por ejemplo, pasó de terminar en `.4` a terminar en `.2`) y el nodo publicaba a una dirección equivocada.
 
-**Solución.** En la versión intermedia, la ruta `/mqtt?h=IP&p=1883` del nodo cambiaba el broker desde el navegador. En la versión final la IP del broker se compila en el firmware (`MQTT_BROKER`), así que un cambio de IP obliga a recompilar.
+**Solución.** En la versión intermedia, la ruta `/mqtt?h=IP&p=1883` del nodo cambiaba el broker desde el navegador. En la versión entregada la IP del broker se compila en el firmware (`MQTT_BROKER`), así que un cambio de IP obliga a recompilar.
 
 ### 3.3 Límite de variables y de datos de la plataforma
 
 **Síntoma.** Las variables de sensores más las de IA superaban el máximo por dispositivo, y el envío frecuente agotaría la cuota diaria.
 
 **Solución.** Dos dispositivos (`aeris` y `aeris-ia`), envío cada 300 s y reenvío con pausa de 20 s.
+
+### 3.3.1 Dos gateways se desconectaban entre sí
+
+**Síntoma.** Con dos instancias del gateway corriendo al mismo tiempo, las dos se desconectaban de Mosquitto una y otra vez.
+
+**Causa.** El cliente local de `gateway.py` siempre se conecta con el mismo identificador (`aeris-gateway`). MQTT no admite dos sesiones con el mismo identificador: cuando entra una, el broker cierra la otra, y cada reconexión vuelve a tumbar a la contraria.
+
+**Solución.** Dejar una sola instancia: el servicio `systemd`, sin lanzar `gateway.py` a mano al mismo tiempo.
 
 ### 3.4 Riesgo de perder datos sin internet
 
@@ -166,6 +180,8 @@ Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código d
 
 ### 4.4 El proveedor retiró el modelo
 
+**Síntoma.** Las consultas al modelo empezaron a responder con error 404.
+
 **Causa.** Groq retiró el modelo Llama 3.1 8B que se usaba.
 
 **Solución.** Se cambió a GPT-OSS 20B. El nombre del modelo está en `.env`, así que el cambio no tocó el código. Además se agregó soporte para Gemini como alternativa.
@@ -192,7 +208,9 @@ Al cambiar el modelo y los umbrales, varias partes de la documentación y de los
 | Ruido en el sensor de luz | Firmware | Resuelto |
 | Conflicto de interrupciones D11 y D6 | Firmware | Resuelto |
 | Silencio accidental de la alarma | Firmware | Resuelto |
-| Sensores en −1 | Hardware | [COMPLETAR] |
+| Sensores en −1 | Hardware | El ultrasonido volvió a leer; causa sin confirmar |
+| Dos gateways corriendo a la vez | Gateway | Resuelto |
+| Escritura fallida de la microSD | Entorno | Resuelto |
 | Índice de luz fuera de escala | Hardware | Resuelto: se cambió el TCS230 por un panel solar |
 | Avisos repetidos en Telegram | Gateway | [COMPLETAR] |
 | La Pi no se conectaba a otro punto de acceso | Entorno | Resuelto |

@@ -23,7 +23,7 @@ Gateway. El enunciado pide una Raspberry Pi. Como corre Linux, admite Mosquitto,
 
 Sensores. El BME280 y el AJ-SR04M son los mismos desde el Challenge #1: el BME280 integra tres variables en I2C [11] y el AJ-SR04M mide el nivel sin tocar el agua.
 
-Radiación solar. En los challenges anteriores la luz se medía con un TCS230, un sensor de color que entrega un índice sin unidades. En las pruebas de este challenge ese sensor dio lecturas fuera de escala ([[17-Problemas y Soluciones]], sección 2.2). En la versión final del nodo la radiación se estima con un panel solar pequeño. La corriente de un panel es casi proporcional a la irradiancia; una resistencia de carga convierte esa corriente en una tensión que lee el conversor analógico en A0, y el firmware la expresa en W/m². Sigue siendo una estimación: el panel no se ha comparado con un piranómetro.
+Radiación solar. En los challenges anteriores la luz se medía con un TCS230, un sensor de color que entrega un índice sin unidades. En las pruebas de este challenge ese sensor dio lecturas fuera de escala ([[17-Problemas y Soluciones]], sección 2.2). En la versión entregada del nodo la radiación se estima con un panel solar pequeño. La corriente de un panel es casi proporcional a la irradiancia; una resistencia de carga convierte esa corriente en una tensión que lee el conversor analógico en A0, y el firmware la expresa en W/m². Sigue siendo una estimación: el panel no se ha comparado con un piranómetro.
 
 Notificación in situ. El LCD rota cinco pantallas con las variables, el riesgo y el estado de la red. El semáforo muestra el estado de un vistazo y el LED rojo es la alarma física.
 
@@ -71,7 +71,7 @@ flowchart TB
 
 El terminal negativo del panel va a GND.
 
-[COMPLETAR: imagen del esquemático en Fritzing o Wokwi, con el formato de figura de esta página]
+El esquemático del prototipo es este diagrama junto con el mapa de pines de la sección 3. Un esquemático eléctrico formal en Fritzing queda como trabajo futuro.
 
 El gateway no lleva cableado hacia el nodo: la Raspberry Pi y el Arduino se comunican solo por Wi-Fi.
 
@@ -113,7 +113,7 @@ El consumo del nodo no se midió. Hará falta medirlo para dimensionar una alime
 
 La alarma física del sistema es el LED rojo en D9. La enciende el riesgo alto, que incluye el descenso de nivel, y se puede silenciar desde el tablero local y desde la nube.
 
-El firmware no controla ningún pin de buzzer. [COMPLETAR: en las fotos del montaje se ve un buzzer en la protoboard. Indicar aquí si está conectado en paralelo con el LED rojo en D9 (y entonces la alarma es visual y sonora) o si no está en uso.]
+El prototipo no usa buzzer: la alarma es solo visual.
 
 ## 7. Construcción física
 
