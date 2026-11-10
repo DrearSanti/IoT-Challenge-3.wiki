@@ -88,7 +88,7 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P6 | Ejecutada (5 y 9 de noviembre) | El registro del gateway mostró `AERIS-20D0 esta online` el 5 de noviembre a las 11:14 y el 9 de noviembre a las 11:39, y el LCD mostró `MQTT OK` |
+| P6 | Ejecutada (5 y 9 de noviembre) | Figuras 12 y 13. El registro del gateway mostró `AERIS-20D0 esta online` el 5 de noviembre a las 11:14 y el 9 de noviembre a las 11:39, y el LCD mostró `MQTT OK` |
 | P7 | Ejecutada según el acta 03 | [COMPLETAR: resultado] |
 | P8 | Ejecutada | [COMPLETAR: salida de la consulta a `lecturas`] |
 | P9 | Ejecutada según el acta 03 | [COMPLETAR: salida de la consulta a `agregados`] |
@@ -99,18 +99,26 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 
 El registro también muestra que en ese momento el gateway no tenía token de Ubidots: los agregados quedaron pendientes en SQLite y el resultado de la IA no se pudo subir a `aeris-ia` (quedó en la tabla `ia`). Es el comportamiento diseñado para la falta de nube.
 
-[COMPLETAR: captura de `mosquitto_sub`, con el formato de figura]
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/gateway-reconexiones.jpg?raw=true" width="700" alt="Registro del gateway el 5 de noviembre con el nodo AERIS-20D0 en línea"/>
+
+*Figura 13. Registro del gateway el 5 de noviembre de 2026 a las 11:14: el nodo `AERIS-20D0` aparece en línea y la IA espera a tener 10 lecturas válidas. La conexión con Mosquitto se repite cada 2 s, el síntoma de dos gateways corriendo a la vez ([[17-Problemas y Soluciones]], sección 3.3.1).*
 
 ### 4.3 Notificaciones e IA (P10 a P13)
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P10 | Ejecutada | El 5 de noviembre a las 11:36 llegó una alerta de riesgo ALTO (score 80 %) generada con `mosquitto_pub`, es decir, publicada a mano y no por el nodo. Después llegaron los avisos de riesgo alto con alarma de nivel del nodo `AERIS-20D0` (Figura 9). El mismo aviso llegó varias veces seguidas ([[17-Problemas y Soluciones]], sección 3.6) |
-| P11 | Ejecutada (5 de noviembre) | A las 11:19 llegó a Telegram el aviso de que el dispositivo se desconectó, generado por el *Last Will* |
-| P12 | Ejecutada (9 de noviembre) | A las 11:54 el modelo interpretó mal el signo: con una tasa de −390 cm/h dijo que el tanque perdía agua. Se corrigió la instrucción y a las 12:00 la recomendación fue correcta («nivel subiendo, sin pérdidas») y llegó a Telegram (Figura 12) |
+| P10 | Ejecutada | El 5 de noviembre a las 11:36 llegó una alerta de riesgo ALTO (score 80 %) generada con `mosquitto_pub`, es decir, publicada a mano y no por el nodo (Figura 14). Después llegaron los avisos de riesgo alto con alarma de nivel del nodo `AERIS-20D0` (Figura 9). El mismo aviso llegó varias veces seguidas ([[17-Problemas y Soluciones]], sección 3.6) |
+| P11 | Ejecutada (5 de noviembre) | A las 11:19 llegó a Telegram el aviso de que el dispositivo se desconectó, generado por el *Last Will* (Figura 14) |
+| P12 | Ejecutada (9 de noviembre) | A las 11:54, con el simulador, el modelo interpretó mal el signo: con una tasa de −390 cm/h dijo que el tanque perdía agua (Figura 15). Se corrigió la instrucción y a las 12:00 la recomendación fue correcta («nivel subiendo, sin pérdidas») y llegó a Telegram (Figura 12) |
 | P13 | Ejecutada con el simulador | El pico de 8 cm se detectó como anomalía con z = 16,18 |
 
-[COMPLETAR: capturas de los mensajes de Telegram y una línea real del registro de IA]
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/telegram-desconexion-y-alerta.jpg?raw=true" width="700" alt="Avisos de desconexión y de riesgo alto en el chat del bot"/>
+
+*Figura 14. Chat del bot «AERIS Alertas» el 5 de noviembre de 2026: aviso de desconexión del nodo `AERIS-20D0` (11:19, P11) y alerta de riesgo alto del dispositivo de prueba `AERIS-PRUEBA`, publicada a mano con `mosquitto_pub` (11:36, P10).*
+
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/ia-error-signo.jpg?raw=true" width="700" alt="Registro del gateway con la recomendación equivocada del modelo"/>
+
+*Figura 15. Primera corrida de P12, el 9 de noviembre de 2026 a las 11:54, con el simulador (`AERIS-SIM0`): con una tasa de −390 cm/h, que significa que el nivel sube, el modelo recomendó actuar ante una fuga. La corrida corregida de las 12:00 está en la Figura 12.*
 
 ### 4.4 Nube (P14 a P16)
 

@@ -108,7 +108,7 @@ El enunciado pide que las autoridades reciban notificaciones ante cualquier even
 
 *Figura 9. Avisos de riesgo alto con alarma de nivel del nodo AERIS-20D0 en el chat del bot «AERIS Alertas».*
 
-[COMPLETAR: capturas del aviso de desconexión y de una recomendación de la IA]
+El aviso de desconexión está en la Figura 14 y el envío de una recomendación de la IA en la Figura 12, las dos en [[15-Configuración Experimental y Resultados]].
 
 Si Telegram no está configurado o falla, la notificación queda en el registro del gateway y el resto del sistema sigue funcionando.
 

@@ -34,11 +34,11 @@ Respecto al Challenge #2 desaparecieron las rutas `/history`, `/measure`, `/led`
 
 El tablero muestra diez tarjetas: temperatura, humedad, presión, distancia, radiación (W/m²), VPD, evaporación, riesgo (%), estado y conexión MQTT. Debajo están los botones «Apagar alarma», «Activar alarma» y «Guardar línea base», y una línea donde aparece la respuesta del nodo a cada botón.
 
-[COMPLETAR: captura del tablero local con la ventana de login, y captura del tablero con datos, usando este formato]
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/tablero-local-version-anterior.jpg?raw=true" width="700" alt="Tablero local de AERIS con datos en vivo y riesgo alto"/>
 
-`<img src="ENLACE" width="700" alt="Tablero local de AERIS"/>`
+*Figura 6. Tablero local servido por el nodo el 4 de noviembre de 2026, con la versión anterior del firmware: lecturas en vivo, riesgo de 100 % (ALTO), alertas de nivel y botón «Apagar alarma».*
 
-`*Figura 6. Tablero de control local servido por el nodo.*`
+Esta captura es de la versión anterior del firmware, que todavía guardaba lecturas en EEPROM y tenía pestañas de histórico, Wi-Fi y tema. El tablero del firmware entregado es la página más corta que describe esta sección. [COMPLETAR: captura del tablero del firmware entregado y de la ventana de login]
 
 ## 5. Restricción de acceso
 

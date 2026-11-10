@@ -132,7 +132,7 @@ IA: {'tasa_cm_h': -74.795, 'horas_a_vacio': None, 'residuo_z': 1.36, 'anomalia':
 
 La distancia disminuía, así que la tasa salió negativa: el agua estaba subiendo. El código le entregó al modelo esa tendencia ya resuelta y la recomendación habla de sobrellenado, no de pérdida. No hubo predicción de vaciado (`horas_a_vacio` vacío) ni anomalía (`z` = 1,36, por debajo de 3).
 
-[COMPLETAR: captura del mensaje correspondiente en Telegram]
+El mismo registro muestra la línea `NOTIFICACION` con el texto que se envió a Telegram.
 
 ## 5. Por qué dos capas
 

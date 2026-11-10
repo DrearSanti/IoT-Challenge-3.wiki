@@ -122,7 +122,7 @@ Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código d
 
 ### 3.3.1 Dos gateways se desconectaban entre sí
 
-**Síntoma.** Con dos instancias del gateway corriendo al mismo tiempo, las dos se desconectaban de Mosquitto una y otra vez.
+**Síntoma.** Con dos instancias del gateway corriendo al mismo tiempo, las dos se desconectaban de Mosquitto una y otra vez. En el registro del 5 de noviembre la conexión se repite cada 2 s (Figura 13 de [[15-Configuración Experimental y Resultados]]).
 
 **Causa.** El cliente local de `gateway.py` siempre se conecta con el mismo identificador (`aeris-gateway`). MQTT no admite dos sesiones con el mismo identificador: cuando entra una, el broker cierra la otra, y cada reconexión vuelve a tumbar a la contraria.
 
@@ -170,7 +170,7 @@ Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código d
 
 ### 4.3 El modelo confundió subir con bajar
 
-**Síntoma.** Con el nivel subiendo, la recomendación hablaba de pérdida de agua.
+**Síntoma.** Con el nivel subiendo, la recomendación hablaba de pérdida de agua (Figura 15 de [[15-Configuración Experimental y Resultados]]).
 
 **Causa.** El modelo interpretó el signo de la tasa por su cuenta.
 
