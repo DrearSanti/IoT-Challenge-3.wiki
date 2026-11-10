@@ -1,4 +1,4 @@
-Esta página describe el firmware del nodo: su organización, la medición desde interrupciones con la justificación de cada decisión, el cliente MQTT y la temporización. El software del gateway está en [[10-Gateway IoT y MQTT]] y el de la IA en [[11-Módulo de Inteligencia Artificial]].
+Esta página describe el firmware del nodo: cómo se reparte el trabajo en hilos de FreeRTOS, cómo se protegen los datos compartidos, el cliente MQTT y la temporización. El software del gateway está en [[10-Gateway IoT y MQTT]] y el de la IA en [[11-Módulo de Inteligencia Artificial]].
 
 ## 1. Entorno y dependencias
 
@@ -6,141 +6,125 @@ Esta página describe el firmware del nodo: su organización, la medición desde
 |---|---|
 | Placa | Arduino UNO R4 WiFi |
 | Entorno | Arduino IDE 2.x con el core *Arduino UNO R4 Boards* |
-| Archivo principal | `firmware/MonitorHidrico_LOCAL/MonitorHidrico_LOCAL.ino` (alrededor de 2 900 líneas) |
-| Tablero embebido | `dashboard.html` (fuente) y `dashboard_page.h` (la misma página dentro de la flash) |
+| Archivo principal | `firmware/MonitorHidrico_LOCAL/MonitorHidrico_LOCAL.ino` (unas 430 líneas; el encabezado lo llama *AERIS Simple*) |
+| Tablero embebido | Dentro del mismo `.ino`, en la constante `PAGINA` |
 
 ### Librerías
 
 | Librería | Uso |
 |---|---|
+| `Arduino_FreeRTOS` (incluida en el core Renesas) | Hilos y semáforos |
 | `WiFiS3` [23] | Radio Wi-Fi, servidor HTTP y cliente TCP |
-| `FspTimer` (core Renesas) | Timer de hardware para el reloj de 1 kHz |
+| `ArduinoMqttClient` | Cliente MQTT |
 | Adafruit BME280 y Adafruit Unified Sensor [21] | Temperatura, humedad y presión |
 | `LiquidCrystal_I2C` [22] | LCD 16x2 |
-| `EEPROM` | Configuración e histórico |
-| Cliente MQTT | [COMPLETAR: nombre de la librería MQTT usada en el `.ino`] |
+| `Wire` | Bus I2C |
 
-## 2. Organización modular
+## 2. Organización en hilos
 
-| Módulo | Responsabilidad |
-|---|---|
-| Interrupciones | `isrReloj`, `isrEcho`, `isrLuz`: anotan eventos y nada más |
-| Sensores | Disparo y cierre de cada medida, filtros y validación |
-| Fusión | `evaluarRiesgo`, VPD, probabilidad de evaporación e índice de sequía |
-| Aviso in situ | Semáforo, alarma roja, LCD con cinco pantallas y menú |
-| Persistencia | Línea base, credenciales Wi-Fi, configuración MQTT (con CRC) e histórico en EEPROM |
-| Red | Conexión Wi-Fi, portal de configuración y hora por NTP |
-| Servidor HTTP | Rutas del tablero y autenticación HTTP Basic |
-| Cliente MQTT | Telemetría, alertas, estado con *Last Will* y comandos |
+`setup()` inicia el puerto serie, los pines, el LCD y el BME280, crea dos semáforos y tres hilos, y arranca el planificador con `vTaskStartScheduler()`. Desde ese momento el `loop()` no se usa.
 
-## 3. Medición desde interrupciones
+| Hilo | Prioridad | Periodo | Qué hace | Pila |
+|---|---|---|---|---|
+| `tareaSensores` | 2 | 1 s | Mide el ultrasonido (mediana de 3 ecos), el panel solar y el BME280; calcula VPD, evaporación, score, nivel de riesgo y alarma de nivel; rearma la alarma cuando termina un evento | 512 palabras |
+| `tareaRed` | 1 | Ciclo de 20 ms | Wi-Fi, MQTT (telemetría, alertas y comandos) y servidor HTTP del tablero | 2048 palabras |
+| `tareaPantalla` | 1 | Ciclo de 200 ms | LEDs según el riesgo y rotación del LCD cada 3 s | 512 palabras |
 
-El enunciado exige que la medición se ejecute desde rutinas de servicio de interrupción o desde hilos distintos al principal. El RA4M1 no tiene sistema operativo ni hilos, así que se usan interrupciones. Esta sección explica cada una y por qué está hecha así.
+El hilo de red tiene la pila más grande porque arma el JSON con `String` y maneja las librerías de Wi-Fi y MQTT.
 
-### 3.1 Las tres ISR
+## 3. Medición y transmisión en hilos
 
-| ISR | Disparo | Qué hace | Qué deja para el `loop()` |
-|---|---|---|---|
-| `isrReloj` | Timer de hardware a 1 kHz | Suma un milisegundo a `tickMs` y levanta dos banderas: sensores cada 5 ms y red cada 20 ms | Todo el trabajo: la bandera solo dice "ya toca" |
-| `isrEcho` | `CHANGE` en D3 | Guarda `micros()` en el flanco de subida y otra vez en el de bajada | Calcular la distancia, filtrar y validar |
-| `isrLuz` | `FALLING` en D6 | Cuenta 8 periodos de la señal del TCS230 y anota cuánto duraron | Promediar y convertir a índice de luz |
+El enunciado exige que la medición y la transmisión corran en rutinas de interrupción o en hilos distintos al principal. En el Challenge #2 el nodo usaba interrupciones porque todo corría en un solo `loop()`. Esta versión usa los hilos de FreeRTOS que trae el core del UNO R4.
 
-La distancia se obtiene como `duración × 0,0343 / 2` (centímetros, con la velocidad del sonido en cm/µs y dividiendo entre dos porque el pulso va y vuelve).
+### 3.1 Por qué hilos
 
-### 3.2 Por qué una ISR debe ser corta
+Cada tarea del nodo tiene esperas largas. `pulseIn` espera el eco hasta 25 ms, `WiFi.begin` puede tardar hasta 10 s y `mqtt.connect` se queda esperando si el broker no responde. En un solo `loop()` cualquiera de esas esperas detenía todo lo demás. Con hilos, cada espera afecta solo a su tarea.
 
-Mientras una ISR se ejecuta, el resto del programa está detenido y las demás interrupciones esperan. Una ISR larga atrasa el reloj, hace que se pierdan flancos del eco y deforma la medición que justamente se quería proteger. Por eso en todo el firmware la ISR anota y el `loop()` calcula.
+El planificador de FreeRTOS ejecuta siempre el hilo listo de mayor prioridad. El de sensores tiene prioridad 2, así que en cuanto despierta toma el procesador, aunque el hilo de red esté en medio de una conexión. La medición y la alarma no dependen de que la red responda.
 
-### 3.3 Por qué Wi-Fi, I2C, LCD y EEPROM nunca van dentro de una ISR
+Hay un detalle que conviene conocer: `pulseIn` es una espera activa. Mientras espera el eco, el hilo de sensores ocupa el procesador y, como tiene más prioridad, la red y la pantalla no avanzan. Son como máximo tres esperas de 25 ms por segundo, separadas por pausas de 60 ms en las que los otros hilos sí corren. El resto del segundo el hilo de sensores duerme en `vTaskDelay`.
 
-- Sus librerías no son reentrantes: si la ISR interrumpe al `loop()` a mitad de una transacción I2C y arranca otra, las dos se corrompen.
-- Varias de ellas dependen de sus propias interrupciones para avanzar. Dentro de una ISR esas interrupciones no se atienden, y la llamada se queda esperando algo que no puede ocurrir.
-- Tardan milisegundos, demasiado para una ISR.
+### 3.2 Datos compartidos
 
-### 3.4 Por qué `isrEcho` reemplaza a `pulseIn`
+Los tres hilos leen y escriben la estructura `d` (variables medidas, score, riesgo, alarma, línea base, IP y estado MQTT). La protege el semáforo `mtxDatos`. Cada hilo entra, copia lo que necesita a una variable local (`Datos c = d`) y sale; luego arma el JSON o escribe en el LCD con la copia. Así el candado se tiene solo el tiempo de copiar una estructura.
 
-`pulseIn` mide el eco bloqueando el programa hasta que el pulso termina o vence el tiempo de espera, que puede llegar a unos 25 ms. Durante ese tiempo no se atiende la red, ni el LCD, ni los botones. Con `isrEcho` el programa dispara el pulso y sigue con otra cosa; la interrupción captura los dos flancos con precisión de microsegundos, y el `loop()` recoge el resultado cuando está listo.
+El bus I2C lo usan dos hilos: el de sensores (BME280) y el de pantalla (LCD). Lo protege un segundo semáforo, `mtxI2C`. Si dos hilos hablaran al mismo tiempo por el bus, las transacciones se mezclarían.
 
-### 3.5 Por qué `digitalRead()` sí en `isrEcho` y no en `isrLuz`
+La librería `WiFiS3` no es segura entre hilos, así que solo el hilo de red la usa: Wi-Fi, MQTT y HTTP viven todos ahí.
 
-`isrEcho` se dispara con `CHANGE`, es decir, en los dos flancos, y necesita saber cuál llegó para decidir si guarda el inicio o el fin. Esa lectura cuesta unos microsegundos, que equivalen a cerca de 0,05 cm de error: despreciable frente a la resolución de 1 cm del sensor.
+### 3.3 Semáforos binarios en lugar de mutex
 
-`isrLuz` se dispara solo con `FALLING`. Como siempre es el mismo flanco, no hay nada que preguntar, y quitar la lectura hizo la rutina más corta. Esto importa porque la señal del TCS230 es continua y de alta frecuencia: en el Challenge #2 esta ISR llegó a saturar el ciclo. Ahora la interrupción se conecta solo mientras se mide, cuenta 8 periodos (como máximo 9 interrupciones) y se desconecta.
+El FreeRTOS del UNO R4 viene con los mutex desactivados (`configUSE_MUTEXES = 0`). En su lugar se usa un semáforo binario que arranca libre: `xSemaphoreTake` es entrar a la zona compartida y `xSemaphoreGive` es salir.
 
-### 3.6 Por qué `volatile`
+La diferencia con un mutex es que el semáforo binario no tiene herencia de prioridad. Si el hilo de red (prioridad 1) tiene `mtxDatos` y el de sensores (prioridad 2) lo pide, el de sensores espera hasta que el de red lo suelte. Como las secciones protegidas solo copian la estructura, esa espera es corta.
 
-Las variables que comparte una ISR con el `loop()` se declaran `volatile`. Sin esa palabra, el compilador puede suponer que una variable que el `loop()` no modifica no cambia, guardarla en un registro y no volver a leerla de memoria. `volatile` lo obliga a leerla de memoria cada vez, porque puede haber cambiado en cualquier momento.
+### 3.4 Por qué `volatile`
 
-### 3.7 Por qué `noInterrupts()` e `interrupts()`
+La bandera `pedirBase` la escribe el hilo de red cuando llega `savebase` y la lee el hilo de sensores sin pasar por el semáforo. Se declara `volatile` para que el compilador la lea de memoria cada vez y no use una copia guardada en un registro.
 
-Una variable de 32 bits como el tiempo de inicio del eco no se copia en una sola instrucción. Si la ISR la modifica justo en medio de la copia, el `loop()` se queda con una mitad vieja y una nueva. Para evitarlo, el `loop()` desactiva las interrupciones, copia las variables a locales y las reactiva. La sección crítica dura unas pocas instrucciones.
+### 3.5 Qué pasa si la red se bloquea
 
-### 3.8 Por qué la red se atiende cada 20 ms y no cada 2 ms
-
-En el UNO R4 WiFi la radio no es parte del microcontrolador: es un ESP32-S3 al que el RA4M1 le habla por un puerto serie. Cada llamada como `WiFi.status()` o `server.available()` es un comando que viaja por ese puerto y tarda milisegundos. Con la red cada 2 ms, el `loop()` pasaba casi todo el tiempo esperando al módulo. Con 20 ms, y consultando el estado del Wi-Fi como máximo cada 500 ms, el tablero y MQTT siguen respondiendo y queda tiempo para los sensores, el LCD y los botones.
-
-### 3.9 Por qué los botones van por sondeo
-
-En el RA4M1, D11 comparte el canal de interrupción con D6. D6 es la salida del sensor de luz y necesita la interrupción; un botón no, porque una pulsación humana dura decenas de milisegundos y el `loop()` la alcanza a ver.
-
-### 3.10 Qué pasa si la red bloquea el `loop()`
-
-Si el broker no responde (por ejemplo, la Raspberry Pi está apagada), el intento de conexión MQTT bloquea el `loop()` durante un tiempo. En ese lapso:
-
-- Las ISR siguen funcionando: el reloj avanza y el eco se captura. La medición queda guardada y se procesa cuando el `loop()` vuelve.
-- Lo que sí puede perderse es una pulsación de botón, porque va por sondeo.
-- Para que el bloqueo no se repita seguido, los reintentos se espacian: 15 s, 30 s, 60 s y 120 s. El firmware imprime por el puerto serie cuánto duró cada bloqueo (`MQTT intento bloqueo ms=...`).
-
-Duración medida del bloqueo: [COMPLETAR: valor en ms observado en el Monitor Serie con la Pi apagada].
+Si el broker no responde (por ejemplo, la Raspberry Pi está apagada), `mqtt.connect` deja esperando al hilo de red. Mientras tanto no se atiende el tablero ni se publica telemetría, pero el hilo de sensores sigue midiendo y decidiendo la alarma, y el de pantalla sigue actualizando el LCD (que muestra `MQTT --`) y los LEDs. El nodo vuelve a intentar la conexión cada 10 s.
 
 ## 4. Criterios de diseño
 
 ### 4.1 Filtro de la distancia
 
-Cada medida toma 3 ecos, se queda con la mediana y la suaviza con un filtro exponencial (α = 0,30). La mediana descarta un eco falso; el suavizado quita el ruido sin esconder un descenso real. Las lecturas fuera del rango de 20 a 400 cm se descartan y el nodo reporta −1.
+Cada medida toma 3 ecos separados 60 ms y se queda con la mediana, que descarta un eco falso. Un eco fuera del rango de 20 a 400 cm vale −1; si dos de los tres son −1, la medida queda en −1 y ese ciclo no actualiza el score. Esta versión no aplica el suavizado exponencial del Challenge #2.
 
-### 4.2 Alarma que no se silencia por accidente
+### 4.2 Línea base
 
-`alarmoff` solo tiene efecto si hay un evento activo. Si no lo hay, el nodo responde que no hay alarma activa y no cambia nada. Cuando el evento silenciado termina, la alarma se rearma sola. Así un toque accidental en el tablero o en el switch de la nube no deja muda la alarma para el siguiente evento.
+La línea base se toma sola con la primera lectura válida de distancia, y se renueva con la ruta `/savebase` o el comando MQTT `savebase`. Guarda distancia, temperatura, humedad e irradiancia.
 
-### 4.3 Configuración fuera del código
+### 4.3 Alarma que no se silencia por accidente
 
-La red Wi-Fi y la dirección del broker se configuran en tiempo de ejecución y se guardan en EEPROM. El broker se cambia con la ruta `/mqtt?h=IP&p=1883`, sin recompilar. La configuración MQTT lleva un CRC: si el dato guardado está dañado, el firmware lo detecta y usa el valor por defecto.
+Silenciar (`alarmoff`) solo tiene efecto si hay un evento activo: alarma de nivel o riesgo alto. Si no lo hay, el nodo responde «No hay alarma activa» y no cambia nada. Cuando el evento silenciado termina, el hilo de sensores rearma la alarma. Así un toque accidental en el tablero o en el switch de la nube no deja muda la alarma para el siguiente evento.
 
-### 4.4 Lo que no sobrevive a un reinicio
+### 4.4 Configuración en el código
 
-La línea base y el silencio de la alarma se mantienen en memoria RAM. Si el nodo se reinicia, hay que guardar la línea base de nuevo. Se declara como limitación en [[16-Autoevaluación]].
+La red Wi-Fi, la IP del broker y las credenciales de MQTT y del tablero se definen al principio del `.ino` y se compilan en el firmware. Cambiar la IP de la Raspberry Pi obliga a recompilar. En el repositorio esos valores vienen como ejemplos; las claves reales no se publican.
+
+### 4.5 Lo que no sobrevive a un reinicio
+
+La línea base y el silencio de la alarma viven en RAM; el nodo no usa EEPROM. Después de un reinicio la línea base vuelve a tomarse con la primera lectura válida. Si el tanque ya estaba bajo en ese momento, el nodo lo toma como normal. Se declara como limitación en [[16-Autoevaluación]].
 
 ## 5. Cliente MQTT del nodo
 
 | Tema | Dirección | QoS | Retenido | Cuándo |
 |---|---|---|---|---|
 | `aeris/<id>/telemetria` | Publica | 0 | No | Cada 5 s, JSON con todas las variables |
-| `aeris/<id>/alerta` | Publica | 1 | Sí | Al cambiar el nivel de riesgo o la alarma |
+| `aeris/<id>/alerta` | Publica | 1 | Sí | Cuando cambia el nivel de riesgo, la alarma de nivel o el permiso de la alarma |
 | `aeris/<id>/estado` | Publica | 1 | Sí | `online` al conectar; `offline` como *Last Will* |
-| `aeris/<id>/cmd` | Se suscribe | El gateway publica con QoS 1 | No | `alarmoff`, `alarmon`, `medir`, `savebase` |
+| `aeris/<id>/cmd` | Se suscribe | 1 | No | `alarmoff`, `alarmon`, `savebase` |
 
-El identificador del nodo de la entrega es `AERIS-20D0`.
+El identificador es `AERIS-` seguido de los dos últimos bytes de la MAC. El nodo de la entrega es `AERIS-20D0`. La conexión usa usuario y clave, un *keepalive* de 30 s y reintento cada 10 s.
 
-- La telemetría va con QoS 0 porque llega cada 5 s: si se pierde un mensaje, el siguiente lo reemplaza y no vale la pena pagar la confirmación.
-- Las alertas van con QoS 1 y retenidas. Una alerta no se puede perder, y si el gateway se reinicia debe conocer el último estado apenas se suscribe.
-- El estado usa *Last Will*. Si el nodo se cae sin despedirse, el broker publica `offline` por él. Así el gateway se entera de una desconexión que el propio nodo no puede reportar.
-- Cada nodo tiene su propio tema de comandos, así que un comando para `AERIS-20D0` no afecta a otro nodo.
+La telemetría va con QoS 0 porque llega cada 5 s: si se pierde un mensaje, el siguiente lo reemplaza. Las alertas van con QoS 1 y retenidas, porque no se pueden perder y porque el gateway debe conocer el último estado apenas se suscribe. El estado usa *Last Will*: si el nodo se cae sin despedirse, el broker publica `offline` por él cuando vence el *keepalive*. Cada nodo tiene su propio tema de comandos.
 
-Campos principales de la telemetría: `temperatura`, `humedad`, `presion`, `distancia`, `luz`, `lux`, `vpd`, `evaporacion`, `scoreRiesgo`, `riesgo`, `alarmaNivel` y `alarmaRoja`.
+Campos de la telemetría: `id`, `ip`, `temperatura`, `humedad`, `presion`, `distancia`, `luz`, `irradiancia`, `lux`, `vpd`, `evaporacion`, `scoreRiesgo`, `riesgo`, `alarmaRoja`, `alarmaNivel` y `mqtt`. `luz` e `irradiancia` llevan el mismo valor en W/m²; el gateway guarda `luz` en su tabla `lecturas`. `lux` es la irradiancia multiplicada por 120, una conversión aproximada para luz solar. `alarmaRoja` es el permiso de la alarma: `false` cuando está silenciada.
+
+Campos de la alerta: `id`, `riesgo`, `nivelRiesgo`, `score`, `alarmaNivel`, `alarmaRoja` y `distancia`.
 
 ## 6. Temporización
 
 | Tarea | Periodo |
 |---|---|
-| Reloj (`isrReloj`) | 1 ms |
-| Bandera de sensores | 5 ms |
-| Bandera de red (HTTP y MQTT) | 20 ms |
-| Consulta de `WiFi.status()` | Como máximo cada 500 ms |
+| Ciclo del hilo de sensores | 1 s, más unos 180 ms de los tres ecos |
+| Ciclo del hilo de red | 20 ms |
 | Publicación de telemetría | 5 s |
-| Rotación de pantallas del LCD | 3 s (cinco pantallas: temperatura y humedad, presión, distancia, luz y red) |
-| Reintento de conexión MQTT | 15, 30, 60 y 120 s |
+| Reintento de conexión MQTT | 10 s |
+| *Keepalive* MQTT | 30 s |
+| Espera de conexión Wi-Fi | Hasta 10 s por intento |
+| LEDs | Cada 200 ms |
+| Rotación del LCD | 3 s, cinco pantallas: temperatura, humedad y presión; distancia; radiación y evaporación; riesgo y score; IP y estado MQTT |
+| Actualización del tablero local | El navegador consulta `/data` cada 3 s |
 
-## 7. Documentación del código
+## 7. Limitaciones conocidas
 
-El `.ino` lleva un encabezado que describe el sistema y comentarios por bloque y por función. El gateway está documentado con *docstrings* en cada función y un encabezado con el flujo de datos y los hilos. Los dos archivos están en [[20-Anexos]].
+- Si el BME280 no responde o el bus I2C está ocupado más de 200 ms, ese ciclo guarda 0 en temperatura, humedad y presión. El gateway descarta la lectura por la presión fuera de rango, pero el score del nodo toma el 0 como una caída de humedad.
+- Las credenciales están compiladas en el firmware y hay un solo usuario para el tablero.
+- El comando `medir` que aparecía en versiones anteriores ya no se atiende: la medición es continua.
+
+## 8. Documentación del código
+
+El `.ino` lleva un encabezado con los hilos, la protección de los datos compartidos y la conexión del panel, y comentarios por bloque. El gateway está documentado con *docstrings* en cada función y un encabezado con el flujo de datos y los hilos. Los dos archivos están en [[20-Anexos]].

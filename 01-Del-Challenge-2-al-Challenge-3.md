@@ -8,7 +8,7 @@ AERIS se construyó por capas a lo largo del semestre. Cada reto tomó lo que el
 |---|---|---|---|
 | Idea central | Nodo autónomo que alerta en sitio | Nodo conectado con tablero en la WLAN | Ecosistema IoT: nodo, gateway, nube e IA |
 | Microcontrolador | Arduino UNO R3 | Arduino UNO R4 WiFi | Arduino UNO R4 WiFi |
-| Medición | Temporizadores de software en el `loop()` | Interrupciones (ISR) y tareas cooperativas | ISR en el nodo e hilos en el gateway |
+| Medición | Temporizadores de software en el `loop()` | Interrupciones (ISR) y tareas cooperativas | Hilos de FreeRTOS en el nodo e hilos de Python en el gateway |
 | Notificación | LCD, semáforo y buzzer | In situ + tablero web embebido | In situ + tablero local + nube + Telegram |
 | Red | Ninguna (restricción del reto) | Wi-Fi local y HTTP, sin MQTT | Wi-Fi, HTTP, MQTT local y MQTT sobre TLS a la nube |
 | Almacenamiento | 4 periodos en EEPROM | Anillo de 160 registros en EEPROM | SQLite en el gateway e histórico en la nube |
@@ -41,16 +41,16 @@ El nodo pasó a un Arduino UNO R4 WiFi. La medición de tiempo crítico se movi�
 | Acceso restringido a usuarios autorizados (local y global) | HTTP Basic en el nodo y cuenta en Ubidots |
 | Recibir notificaciones ante cualquier eventualidad | Bot de Telegram: desconexión, alerta y recomendación |
 | Desactivar alarmas físicas | Desde el tablero local y desde el switch de Ubidots |
-| Medición y transmisión por ISR o hilos independientes | 3 ISR en el nodo y 5 hilos en el gateway |
+| Medición y transmisión por ISR o hilos independientes | 3 hilos de FreeRTOS en el nodo y 5 hilos en el gateway |
 | Módulo de Inteligencia Artificial | Predicción, anomalías y recomendación ([[11-Módulo de Inteligencia Artificial]]) |
 
 ## 3. Qué se heredó
 
 | Elemento heredado | Estado en el Challenge #3 |
 |---|---|
-| Sensores AJ-SR04M, BME280 y TCS230, LCD y semáforo | Sin cambios de cableado |
-| Índice de riesgo por variación, VPD e índice de sequía por periodo | Sin cambios de fórmula; el atajo de emergencia pasó de 0,8 cm a 1,0 cm ([[08-Lógica de Fusión y Alertas]]) |
-| ISR de reloj, de eco y de luz | Se conservan; se afinó la de luz y la temporización de la red ([[06-Diseño de Software]]) |
+| Sensores AJ-SR04M y BME280, LCD y semáforo | Se conservan. El TCS230 se reemplazó por un panel solar ([[05-Diseño de Hardware]]) |
+| Índice de riesgo por variación y VPD | Misma fórmula del índice; la alarma de nivel pasó de 0,8 cm a 1,0 cm. El índice de sequía por periodo no está en esta versión ([[08-Lógica de Fusión y Alertas]]) |
+| Medición por interrupciones | Se reemplazó por hilos de FreeRTOS ([[06-Diseño de Software]]) |
 | Tablero web embebido | Se conserva y ahora pide usuario y clave |
 | Alerta en sitio independiente de la red | Se conserva: si no hay WLAN, gateway o nube, el nodo sigue alertando |
 | Integración incremental como estrategia de pruebas | Se aplicó de nuevo: primero el nodo, luego MQTT, luego SQLite, luego IA y notificaciones, y al final la nube |
@@ -62,8 +62,9 @@ El nodo pasó a un Arduino UNO R4 WiFi. La medición de tiempo crítico se movi�
 | El nodo publica por MQTT además de servir HTTP | El enunciado exige que todos los datos lleguen al gateway por MQTT |
 | El histórico principal pasó de la EEPROM a SQLite | Una base de datos en el gateway no tiene el límite de 8 KB y permite consultas y análisis |
 | El tablero local pide usuario y clave | En el Challenge #2 el acceso quedó parcial: bastaba con estar en la WLAN |
-| Los pulsadores pasaron de interrupción a sondeo | D11 comparte canal de interrupción con D6 (sensor de luz) en el RA4M1 |
-| La red del nodo se atiende cada 20 ms y no cada 2 ms | Cada consulta a la radio es un comando por UART al ESP32-S3 y tarda milisegundos |
+| El firmware pasó de interrupciones a tres hilos de FreeRTOS | Cada tarea (sensores, red y pantalla) puede esperar sin detener a las demás, y la medición tiene la prioridad más alta |
+| El TCS230 se reemplazó por un panel solar | El TCS230 dio lecturas fuera de escala; el panel entrega la radiación en W/m² |
+| El hilo de red corre cada 20 ms | Cada consulta a la radio es un comando por UART al ESP32-S3 y tarda milisegundos |
 | Se agregó una capa de análisis con IA | Requisito del enunciado. Con ella el sistema estima qué va a pasar y sugiere qué hacer |
 | Las notificaciones salen del sitio | Antes solo se enteraba quien estaba frente al nodo o con el tablero abierto |
 
@@ -71,7 +72,7 @@ El nodo pasó a un Arduino UNO R4 WiFi. La medición de tiempo crítico se movi�
 
 | Observación recibida | Qué se hizo en el Challenge #3 |
 |---|---|
-| En la sustentación faltó dominio técnico sobre el uso y la justificación de las interrupciones | Se documentó cada ISR con su porqué: qué hace, qué no puede hacer y qué pasa si el `loop()` se bloquea ([[06-Diseño de Software]], sección 3). |
+| En la sustentación faltó dominio técnico sobre el uso y la justificación de las interrupciones | El nodo pasó a hilos de FreeRTOS. La página 06 explica cada hilo y su prioridad, cómo comparten datos, por qué se usan semáforos binarios y qué pasa cuando la red se bloquea ([[06-Diseño de Software]], sección 3) |
 | No era claro en el diseño cómo se visualizaban las alertas ni cómo se desactivaba la alarma física | Se agregaron diagramas de secuencia y de estados para la alerta y para el apagado de la alarma, tanto local como desde la nube ([[07-Diagramas UML]]) |
 | No había un diferenciador frente a los demás equipos | IA de dos capas en la que la estadística decide y el modelo generativo solo explica; envío a la nube con confirmación y reenvío (*store-and-forward*); alarma que no se puede silenciar por accidente y se rearma sola |
 | Las actas describían las actividades de forma superficial | Las actas de este challenge registran tarea, responsable, fecha y resultado por integrante ([[20-Anexos]]) |

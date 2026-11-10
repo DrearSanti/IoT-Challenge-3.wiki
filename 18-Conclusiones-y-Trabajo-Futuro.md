@@ -2,15 +2,15 @@
 
 ### 1.1 Cumplimiento del reto
 
-Se construyó un prototipo funcional que mide nivel de agua y variables meteorológicas por interrupciones, fusiona las señales, alerta en sitio, sirve un tablero local con acceso restringido, publica por MQTT a un gateway en Raspberry Pi que almacena en SQLite y procesa localmente, analiza con un módulo de IA y notifica a la autoridad. [COMPLETAR: una frase sobre el estado final de la plataforma en la nube.]
+Se construyó un prototipo funcional que mide nivel de agua y variables meteorológicas en hilos de FreeRTOS, fusiona las señales, alerta en sitio, sirve un tablero local con acceso restringido, publica por MQTT a un gateway en Raspberry Pi que almacena en SQLite y procesa localmente, analiza con un módulo de IA y notifica a la autoridad. Los datos llegan al tablero global de Ubidots ([[15-Configuración Experimental y Resultados]], P14). [COMPLETAR: si se probó el apagado de la alarma desde la nube (P15).]
 
 ### 1.2 Un sistema por capas que no se cae en cadena
 
 La decisión más importante del semestre fue que ninguna capa nueva se volviera requisito de las anteriores. El nodo alerta sin red, y el gateway guarda, analiza y notifica sin nube. La nube amplía el alcance, pero el sistema funciona sin ella. En una región con conectividad irregular, de eso depende que la alerta llegue.
 
-### 1.3 Interrupciones en el nodo, hilos en el gateway: el mismo problema
+### 1.3 Hilos en el nodo y en el gateway
 
-El enunciado pedía medición y transmisión fuera del hilo principal. En el Arduino se resolvió con ISR que solo anotan eventos; en la Raspberry Pi, con hilos. En los dos casos había que compartir datos entre flujos de ejecución sin leerlos a medias. En el nodo se protege con `volatile` y secciones sin interrupciones; en el gateway, con cerrojos.
+El enunciado pedía medición y transmisión fuera del hilo principal. En el Arduino se resolvió con tres hilos de FreeRTOS y en la Raspberry Pi con cinco hilos de Python. En los dos casos había que compartir datos entre flujos de ejecución sin leerlos a medias: en el nodo con semáforos de FreeRTOS y en el gateway con cerrojos de `threading`. En el nodo además hubo que decidir prioridades: la medición va primero, para que una red lenta no retrase la alarma.
 
 ### 1.4 El gateway cambia lo que el sistema puede hacer
 
@@ -31,7 +31,8 @@ El sistema identifica condiciones compatibles con un aumento del riesgo de desab
 ## 2. Retos del desarrollo
 
 - Entender que en el UNO R4 la radio es otro procesador y ajustar toda la temporización a eso.
-- Hacer convivir un servidor HTTP, un cliente MQTT y la medición en un microcontrolador sin sistema operativo.
+- Hacer convivir un servidor HTTP, un cliente MQTT y la medición en el microcontrolador, primero con interrupciones y después con hilos de FreeRTOS.
+- Subir el código a medida que se desarrolla: el firmware llegó al repositorio el día de la entrega.
 - Coordinar cinco hilos sobre una misma base de datos.
 - Trabajar dentro de las cuotas de servicios gratuitos, y reaccionar cuando el proveedor retiró el modelo que se usaba.
 - Lograr que el modelo de lenguaje no contradijera los datos.
@@ -45,6 +46,8 @@ El detalle está en [[17-Problemas y Soluciones]].
 
 - TLS en el tramo local: MQTT y HTTP cifrados entre el nodo, el navegador y el gateway.
 - Guardar la línea base y el estado de la alarma en EEPROM para que sobrevivan a un reinicio.
+- Sacar del código la red Wi-Fi, la IP del broker y las claves del nodo, y usar una clave distinta para cada servicio.
+- Calibrar el panel solar contra un piranómetro.
 - Corregir el montaje del sensor de luz y recalibrar los umbrales con el recipiente real.
 - Una clave por servicio y usuarios individuales en el tablero local, con registro de quién apagó la alarma.
 
@@ -61,7 +64,9 @@ El detalle está en [[17-Problemas y Soluciones]].
 - Detección de anomalías en varias variables a la vez, no solo en el nivel.
 - Un modelo de lenguaje local en el gateway, para que la recomendación no dependa de internet.
 - Evaluación sistemática de las recomendaciones con casos de prueba.
-- Incluir caudal y un sensor de radiación calibrado.
+- Incluir caudal.
+- Recuperar el índice de sequía por periodo, calculado en el gateway con el histórico de SQLite.
+- Fijar las versiones de las librerías del gateway en un `requirements.txt`.
 
 ## 4. Balance final
 

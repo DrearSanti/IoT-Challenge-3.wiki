@@ -6,7 +6,7 @@ Como en los challenges anteriores, la integración fue incremental: cada capa se
 
 | Etapa | Qué se valida | Cómo se observa |
 |---|---|---|
-| 1. Nodo | Sensores, ISR, fusión, alarma y tablero local con login | LCD, LEDs, navegador |
+| 1. Nodo | Sensores, hilos, fusión, alarma y tablero local con login | LCD, LEDs, navegador |
 | 2. Nodo a gateway | Publicación MQTT y recepción | `mosquitto_sub` en la Raspberry Pi |
 | 3. Almacenamiento y procesamiento | Lecturas, validación y agregados | Consultas `sqlite3` |
 | 4. IA y notificaciones | Predicción, anomalía, recomendación y mensajes | Registro del servicio y Telegram |
@@ -20,7 +20,7 @@ Cada prueba tiene un criterio de aceptación fijado antes de ejecutarla.
 
 | Elemento | Detalle |
 |---|---|
-| Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, TCS230, LCD y semáforo, en su carcasa, alimentado con batería externa |
+| Nodo | Arduino UNO R4 WiFi con AJ-SR04M, BME280, panel solar, LCD y semáforo, en su carcasa, alimentado con batería externa. La Figura 11 es de la versión anterior, con el TCS230. [COMPLETAR: indicar qué pruebas se hicieron con el firmware final de hilos y panel solar] |
 | Gateway | Raspberry Pi con Mosquitto, `gateway.py` como servicio y SQLite |
 | Red | Punto de acceso de un teléfono en 2,4 GHz con WPA2; nodo, gateway y computador en la misma red |
 | Recipiente | [COMPLETAR: recipiente usado para simular el tanque y sus dimensiones] |
@@ -34,7 +34,7 @@ No se usó la red de la universidad porque aísla a los clientes entre sí y el 
 
 <img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-vista-general.jpg?raw=true" width="700" alt="Montaje del nodo durante las pruebas"/>
 
-*Figura 7. Montaje del nodo durante las pruebas del 9 de noviembre.*
+*Figura 10. Montaje del nodo durante las pruebas del 9 de noviembre.*
 
 ### 2.3 Parámetros para la demostración
 
@@ -44,7 +44,7 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 
 | ID | Requisito | Procedimiento | Criterio de aceptación |
 |---|---|---|---|
-| P1 | Variables en tiempo real en el dispositivo | Encender el nodo y observar el LCD | El LCD rota las pantallas con temperatura, humedad, presión, distancia, luz y red |
+| P1 | Variables en tiempo real en el dispositivo | Encender el nodo y observar el LCD | El LCD rota las pantallas con temperatura, humedad, presión, distancia, radiación, evaporación, riesgo y red |
 | P2 | Alarma física y fusión | Guardar la línea base y bajar el nivel 1 cm o más | `riesgo` pasa a ALTO y se enciende el LED rojo; al recuperar el nivel por debajo de 0,6 cm de descenso se apaga |
 | P3 | Acceso restringido local | Abrir el tablero sin credencial y luego con ella | Sin credencial, respuesta 401; con credencial, carga el tablero |
 | P4 | Apagar la alarma desde el tablero local | Con la alarma activa, presionar «Apagar alarma» | El LED rojo se apaga; `scoreRiesgo` y `riesgo` no cambian |
@@ -68,7 +68,7 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P1 | Ejecutada | El LCD mostró temperatura y humedad (23,3 °C y 47,6 % en la Figura 4) y el índice de luz (Figura 8) |
+| P1 | Ejecutada | El LCD mostró temperatura y humedad (23,3 °C y 47,6 % en la Figura 4) y el índice de luz del TCS230 (Figura 11) |
 | P2 | [COMPLETAR: ejecutada o no] | [COMPLETAR: descenso aplicado y comportamiento del LED] |
 | P3 | [COMPLETAR] | [COMPLETAR: captura de la ventana de login] |
 | P4 | Ejecutada | El apagado desde el tablero local funcionó. [COMPLETAR: captura] |
@@ -76,9 +76,9 @@ En operación normal el gateway agrega y analiza cada 300 s. Para ver resultados
 
 <img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/nodo-lcd-indice-luz.jpg?raw=true" width="700" alt="LCD mostrando el índice de luz"/>
 
-*Figura 8. Pantalla del índice de luz en el LCD durante las pruebas.*
+*Figura 11. Pantalla del índice de luz del TCS230 en el LCD, con la versión anterior del nodo.*
 
-Sobre el índice de luz: el valor de la Figura 8 (64 516) es muy alto frente al umbral de 300 unidades con el que la fusión normaliza la luz. La causa más probable es que los LEDs blancos del propio módulo TCS230, que se ven encendidos dentro de la carcasa en las Figuras 1 y 2, iluminan el sensor; en ese caso la lectura no representa la luz ambiente y el término de luz del score queda saturado. No se descarta un problema en el conteo de periodos; queda por verificar con el sensor destapado y los LEDs apagados. Se trata en [[17-Problemas y Soluciones]].
+Sobre el índice de luz: el valor de la Figura 11 (64 516) es muy alto frente al umbral de 300 unidades con el que la fusión normaliza la luz. La causa más probable es que los LEDs blancos del propio módulo TCS230, que se ven encendidos dentro de la carcasa en las Figuras 1 y 2, iluminan el sensor; en ese caso la lectura no representa la luz ambiente y el término de luz del score queda saturado. No se descarta un problema en el conteo de periodos; queda por verificar con el sensor destapado y los LEDs apagados. Se trata en [[17-Problemas y Soluciones]].
 
 Sobre el ultrasonido: en la sesión del 5 de noviembre el ultrasonido y el sensor de luz reportaron −1 (lectura inválida). El firmware los trató como se diseñó: no entraron al score y el gateway las habría marcado como inválidas. La causa se buscó en el cableado y la alimentación. [COMPLETAR: causa encontrada y si quedó resuelta el 9 de noviembre]
 
@@ -99,7 +99,7 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P10 | Ejecutada | Llegó el mensaje de alerta a Telegram |
+| P10 | Ejecutada | Llegaron los avisos de riesgo alto con alarma de nivel del nodo `AERIS-20D0` (Figura 9). El mismo aviso llegó varias veces seguidas ([[17-Problemas y Soluciones]], sección 3.6) |
 | P11 | Ejecutada | Llegó el mensaje de desconexión |
 | P12 | Ejecutada | La recomendación llegó a Telegram. En una primera corrida el modelo interpretó mal el signo de la tasa; se corrigió y se repitió |
 | P13 | [COMPLETAR] | |
@@ -110,7 +110,7 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P14 | [COMPLETAR: pendiente a la fecha de redacción] | |
+| P14 | Ejecutada | Las variables llegaron a Ubidots; la última actualización visible es del 9 de noviembre a las 20:52 (Figuras 7 y 8). [COMPLETAR: consulta de `enviado_nube`] |
 | P15 | [COMPLETAR: pendiente a la fecha de redacción] | |
 | P16 | [COMPLETAR] | Sin token configurado, los agregados quedaron en SQLite con `enviado_nube = 0`, que es el comportamiento diseñado para la falta de nube |
 
@@ -118,27 +118,27 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 
 | Prueba | Estado | Observación |
 |---|---|---|
-| P17 | [COMPLETAR] | [COMPLETAR: duración del bloqueo en ms reportada por el Monitor Serie] |
+| P17 | [COMPLETAR] | [COMPLETAR: resultado] |
 
 ## 5. Análisis de resultados
 
 ### 5.1 La cadena nodo, gateway, IA y notificación
 
-Las pruebas P6, P8, P10, P11 y P12 recorren la cadena completa: una medición hecha por interrupción en el nodo termina, sin intervención manual, como una fila en la base de datos y como un mensaje en el teléfono de la autoridad. 
+Las pruebas P6, P8, P10, P11 y P12 recorren la cadena completa: una medición hecha en el hilo de sensores del nodo termina, sin intervención manual, como una fila en la base de datos y como un mensaje en el teléfono de la autoridad. 
 ### 5.2 El error de la IA y su corrección
 
 La primera recomendación generada contradecía los datos: con el nivel subiendo, el modelo recomendó actuar ante una pérdida de agua. El cálculo estaba bien; el modelo interpretó mal el signo de un número. Lo corregimos entregándole la tendencia ya resuelta en palabras. Como el modelo no decide nada, el error se quedó en un texto ([[11-Módulo de Inteligencia Artificial]]).
 
 ### 5.3 El dato de luz
 
-Con el valor observado, el índice de luz no es útil y además sube el score de riesgo. Se detectó porque el LCD muestra el valor crudo. Hasta corregirlo, la demostración de la fusión debe apoyarse en el nivel, la temperatura y la humedad.
+Con el TCS230 el índice de luz no servía y además subía el score de riesgo. Se detectó porque el LCD mostraba el valor crudo. En la versión final la radiación se mide con un panel solar en W/m² ([[05-Diseño de Hardware]]). [COMPLETAR: verificar que el panel dé valores coherentes con la luz ambiente, por ejemplo cerca de 0 de noche.]
 
 ### 5.4 Cumplimiento de requisitos del enunciado
 
 | Requisito | Estado | Evidencia |
 |---|---|---|
 | Nivel de agua y variables meteorológicas | Cumple | P1 |
-| Medición y transmisión por ISR o hilos | Cumple | 3 ISR en el nodo, 5 hilos en el gateway ([[06-Diseño de Software]], [[10-Gateway IoT y MQTT]]) |
+| Medición y transmisión por ISR o hilos | Cumple | 3 hilos de FreeRTOS en el nodo, 5 hilos en el gateway ([[06-Diseño de Software]], [[10-Gateway IoT y MQTT]]) |
 | Lógica de fusión | [COMPLETAR] | P2 |
 | Alarma física y variables en el dispositivo | Variables: cumple. Alarma: [COMPLETAR] | P1, P2 |
 | Tablero local en servidor embebido | Cumple (P4). Login: [COMPLETAR] | P3, P4 |
@@ -149,8 +149,8 @@ Con el valor observado, el índice de luz no es útil y además sube el score de
 | Notificaciones | Cumple | P10, P11 |
 | Módulo de IA | Predicción y recomendación: cumple. Anomalía: [COMPLETAR] | P12, P13 |
 | Desactivar alarmas físicas | Local: cumple. Nube: [COMPLETAR] | P4, P15 |
-| MQTT entre gateway y plataforma | [COMPLETAR] | P14 |
-| Tablero global con acceso restringido | [COMPLETAR] | P14 |
+| MQTT entre gateway y plataforma | Cumple | P14 |
+| Tablero global con acceso restringido | Cumple: tablero en Ubidots con cuenta de usuario | P14, Figuras 7 y 8 |
 
 ### 5.5 Síntesis
 

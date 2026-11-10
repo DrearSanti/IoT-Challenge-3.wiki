@@ -1,4 +1,4 @@
-Esta página reúne los diagramas UML [20] de la solución completa y de cada módulo de software: el firmware del nodo, el gateway y el módulo de IA. Los diagramas del menú del LCD, del portal Wi-Fi y de la simulación no cambiaron y están en la [wiki del Challenge #2](https://github.com/DrearSanti/IoT-Challenge-2/wiki/07-Diagramas-UML).
+Esta página reúne los diagramas UML [20] de la solución completa y de cada módulo de software: el firmware del nodo, el gateway y el módulo de IA. Esta versión del firmware no tiene el menú del LCD, el portal Wi-Fi ni los modos de simulación del Challenge #2; sus diagramas siguen en la [wiki del Challenge #2](https://github.com/DrearSanti/IoT-Challenge-2/wiki/07-Diagramas-UML).
 
 ## 1. Casos de uso
 
@@ -12,13 +12,13 @@ flowchart LR
     subgraph AERIS
         U1["Ver variables en el dispositivo"]
         U2["Ingresar al tablero local con usuario y clave"]
-        U3["Consultar valor actual e histórico local"]
+        U3["Consultar valor actual en el tablero local"]
         U4["Apagar o rearmar la alarma física"]
         U5["Guardar línea base"]
         U6["Consultar el tablero global"]
         U7["Recibir notificaciones"]
         U8["Consultar predicción y recomendación"]
-        U9["Configurar red y broker"]
+        U9["Configurar red y broker en el firmware"]
         U10["Instalar y supervisar el gateway"]
         U11["Almacenar y procesar datos"]
         U12["Generar recomendación"]
@@ -46,11 +46,10 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph FIRM["firmware/MonitorHidrico_LOCAL"]
-        P1["Interrupciones"]
+        P1["Hilos y semáforos"]
         P2["Sensores"]
         P3["Fusión"]
         P4["Aviso in situ"]
-        P5["Persistencia EEPROM"]
         P6["Servidor HTTP"]
         P7["Cliente MQTT"]
     end
@@ -67,7 +66,6 @@ flowchart TB
     P3 --> P4
     P3 --> P6
     P3 --> P7
-    P5 --> P3
     P7 --> Q3
     Q3 --> Q2
     Q2 --> Q5 --> Q4
@@ -85,7 +83,7 @@ flowchart TB
 flowchart LR
     subgraph Nodo
         FW["Firmware AERIS"]
-        DP["dashboard_page.h"]
+        DP["Página embebida PAGINA"]
     end
     subgraph Raspberry["Raspberry Pi"]
         MO["Mosquitto"]
@@ -117,7 +115,7 @@ flowchart LR
 flowchart TB
     subgraph ZONA["WLAN de la zona, WPA2"]
         subgraph ARD["Arduino UNO R4 WiFi"]
-            A1["Firmware: ISR, fusión, HTTP :80, cliente MQTT"]
+            A1["Firmware: hilos FreeRTOS, fusión, HTTP :80, cliente MQTT"]
         end
         subgraph RPI["Raspberry Pi, Linux"]
             R1["Mosquitto :1883"]
@@ -151,66 +149,53 @@ El firmware está escrito en C++ de Arduino y el gateway en Python con funciones
 
 ```mermaid
 classDiagram
-    class Interrupciones {
-        +volatile tickMs
-        +volatile banderaSensores
-        +volatile banderaRed
-        +isrReloj()
-        +isrEcho()
-        +isrLuz()
-    }
-    class Sensores {
+    class Datos {
         +distancia
         +temperatura
         +humedad
         +presion
-        +luz
-        +medirDistancia()
-        +medirClima()
-        +medirLuz()
-    }
-    class Fusion {
-        +lineaBase
-        +scoreRiesgo
-        +riesgo
+        +irradiancia
         +vpd
+        +evaporacion
+        +score
+        +nivelRiesgo
         +alarmaNivel
-        +evaluarRiesgo()
+        +alarmaRoja
+        +lineaBase
+        +mqttOK
+    }
+    class Semaforos {
+        +mtxDatos
+        +mtxI2C
+    }
+    class TareaSensores {
+        +medirDistancia()
+        +medirIrradiancia()
         +calcularVPD()
-        +calcularScoreSemana()
+        +fusionar()
+    }
+    class TareaRed {
+        +conectarWiFi()
+        +conectarMqtt()
+        +jsonTelemetria()
+        +publicarAlerta()
+        +alRecibirComando()
+        +atenderWeb()
+    }
+    class TareaPantalla {
+        +actualizarLeds()
+        +rotarLcd()
     }
     class Alarma {
-        +alarmaRojaActiva
-        +eventoActivo
-        +silenciar()
-        +rearmar()
-        +actualizarLeds()
+        +silenciarAlarma()
+        +activarAlarma()
     }
-    class ServidorHTTP {
-        +autenticar()
-        +despacharHttp()
-    }
-    class ClienteMQTT {
-        +host
-        +puerto
-        +reintento
-        +publicarTelemetria()
-        +publicarAlerta()
-        +atenderComando()
-    }
-    class Persistencia {
-        +guardarConfigMQTT()
-        +leerConfigMQTT()
-        +guardarHistorico()
-    }
-    Interrupciones --> Sensores : banderas y tiempos
-    Sensores --> Fusion : variables
-    Fusion --> Alarma : riesgo
-    Fusion --> ServidorHTTP : estado
-    Fusion --> ClienteMQTT : estado
-    ServidorHTTP --> Alarma : alarmoff, alarmon
-    ClienteMQTT --> Alarma : cmd
-    Persistencia --> ClienteMQTT : broker
+    TareaSensores --> Datos : escribe
+    TareaRed --> Datos : lee
+    TareaPantalla --> Datos : lee
+    Semaforos ..> Datos : protege
+    TareaRed --> Alarma : alarmoff, alarmon
+    TareaSensores --> Alarma : rearme automatico
 ```
 
 ### 5.2 Gateway
@@ -286,7 +271,7 @@ La función `preguntar_llama` conserva el nombre de la primera versión, que usa
 
 ## 6. Datos persistentes
 
-El modelo de la base de datos SQLite (tablas `lecturas`, `agregados`, `alertas` e `ia`) está en [[10-Gateway IoT y MQTT]], sección 4. En el nodo, la EEPROM guarda la credencial Wi-Fi, la configuración del broker con su CRC y el histórico heredado del Challenge #2.
+El modelo de la base de datos SQLite (tablas `lecturas`, `agregados`, `alertas` e `ia`) está en [[10-Gateway IoT y MQTT]], sección 4. El nodo no guarda nada de forma persistente: la línea base y el permiso de la alarma viven en RAM y la configuración de red está compilada en el firmware.
 
 ## 7. Diagramas de estados
 
@@ -298,7 +283,7 @@ stateDiagram-v2
     SinWiFi --> Desconectado : Wi-Fi conectado
     Desconectado --> Conectando : vence la espera
     Conectando --> Conectado : broker acepta
-    Conectando --> Desconectado : falla, la espera sube a 15, 30, 60, 120 s
+    Conectando --> Desconectado : falla, reintenta a los 10 s
     Conectado --> Desconectado : se pierde el broker
     Conectado --> SinWiFi : se pierde el Wi-Fi
     Desconectado --> SinWiFi : se pierde el Wi-Fi
@@ -353,24 +338,27 @@ stateDiagram-v2
 
 ## 8. Diagramas de secuencia
 
-### 8.1 Medición del eco por interrupción
+### 8.1 Ciclo del hilo de sensores
 
 ```mermaid
 sequenceDiagram
-    participant T as isrReloj
-    participant L as loop()
-    participant S as AJ-SR04M
-    participant E as isrEcho
-    T->>L: bandera de sensores
-    L->>S: pulso en TRIG
-    S-->>E: flanco de subida en ECHO
-    E->>E: guarda micros() de inicio
-    Note over L: el loop sigue con red, LCD y botones
-    S-->>E: flanco de bajada en ECHO
-    E->>E: guarda micros() de fin, marca listo
-    L->>L: noInterrupts, copia tiempos, interrupts
-    L->>L: distancia = duración × 0,0343 / 2
-    L->>L: mediana de 3 y suavizado
+    participant S as tareaSensores
+    participant U as AJ-SR04M
+    participant B as BME280
+    participant D as struct d
+    participant P as tareaPantalla
+    loop 3 ecos
+        S->>U: pulso de 20 µs en TRIG
+        U-->>S: pulseIn en ECHO, hasta 25 ms
+        S->>S: vTaskDelay 60 ms, corren los otros hilos
+    end
+    S->>S: mediana de 3, irradiancia del panel
+    S->>B: lectura con mtxI2C
+    S->>S: VPD, evaporación, score, alarma de nivel
+    S->>D: escribe con mtxDatos
+    S->>S: vTaskDelay 1 s
+    P->>D: copia con mtxDatos
+    P->>P: LEDs y LCD
 ```
 
 ### 8.2 De la telemetría a la nube
@@ -437,12 +425,12 @@ sequenceDiagram
     A->>B: Apagar alarma
     B->>N: GET /alarmoff
     alt hay evento activo
-        N->>N: D9 en bajo, alarma silenciada
+        N->>N: alarmaRoja = false, el hilo de pantalla apaga D9
         N-->>B: alarma apagada
     else no hay evento
         N-->>B: no hay alarma activa
     end
-    N->>G: telemetría con alarmaRoja = false
+    N->>G: alerta con alarmaRoja = false
     G->>U: alarma = 0
 ```
 
@@ -565,7 +553,7 @@ flowchart TD
 
 ## 10. Dependencias que no se cruzan
 
-- Ninguna ISR llama a Wi-Fi, I2C, LCD, EEPROM ni MQTT.
+- Solo el hilo de red usa Wi-Fi, MQTT y HTTP, y el bus I2C pasa siempre por su semáforo.
 - El nodo no conoce la nube: solo conoce al broker local.
 - El modelo de lenguaje no escribe en `lecturas`, no publica comandos y no participa en la alarma.
 - La nube no habla con el nodo: toda orden pasa por el gateway.

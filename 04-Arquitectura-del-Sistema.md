@@ -18,13 +18,13 @@ flowchart LR
 
 ## 2. Capas funcionales
 
-La división sigue la arquitectura de referencia de ISO/IEC 30141 [18] y el modelo de cuatro módulos de Terán et al. [5] (sensado, embebido, comunicación y analítica), que en los challenges anteriores vivían en un solo dispositivo y ahora se reparten.
+La división sigue la arquitectura de referencia de ISO/IEC 30141 [18] y el modelo de cuatro módulos de Terán et al. [5] (sensado, embebido, comunicación y analítica), que en los challenges anteriores vivían en un solo dispositivo y ahora se reparten. El artículo de Terán et al. trata la localización en interiores con BLE; de él se toma la organización en módulos, no sus sensores ni sus algoritmos.
 
 | Capa | Función | Dónde se ejecuta |
 |---|---|---|
 | Percepción | Nivel, temperatura, humedad, presión y luz | Sensores del nodo |
-| Cómputo en el dispositivo | Medición por ISR, filtrado, fusión, VPD, índice de sequía | Arduino UNO R4 WiFi |
-| Actuación y aviso en sitio | LCD, semáforo, alarma roja, matriz LED | Nodo |
+| Cómputo en el dispositivo | Medición en hilos de FreeRTOS, filtrado, fusión y VPD | Arduino UNO R4 WiFi |
+| Actuación y aviso en sitio | LCD, semáforo y alarma roja | Nodo |
 | Tablero local | Valor actual, histórico, alertas y apagado de la alarma, con login | Servidor HTTP del nodo |
 | Comunicación local | Telemetría, alertas, estado y comandos por MQTT | Mosquitto en la Raspberry Pi |
 | Almacenamiento | Lecturas, agregados, alertas y resultados de IA | SQLite en la Raspberry Pi |
@@ -40,19 +40,15 @@ flowchart TB
     subgraph NODO["Nodo sensor"]
         AJ["AJ-SR04M\nultrasonido"]
         BME["BME280\nT, HR, P"]
-        TCS["TCS230\nluz"]
+        PAN["Panel solar\nirradiancia"]
         MCU["Arduino UNO R4 WiFi\nRA4M1 + ESP32-S3"]
         LCD["LCD 16x2 I2C"]
         LED["LED verde, amarillo, rojo"]
-        BTN["2 pulsadores"]
-        MAT["Matriz LED 12x8"]
         AJ -- "TRIG D2, ECHO D3" --> MCU
         BME -- "I2C" --> MCU
-        TCS -- "OUT D6, S1 a S3" --> MCU
+        PAN -- "A0" --> MCU
         MCU -- "I2C" --> LCD
         MCU -- "D7, D8, D9" --> LED
-        BTN -- "D11, D12" --> MCU
-        MCU --> MAT
     end
     AP["Punto de acceso Wi-Fi\n2,4 GHz, WPA2"]
     subgraph GW["Gateway"]
@@ -74,22 +70,16 @@ El detalle de componentes, pines y alimentación está en [[05-Diseño de Hardwa
 ```mermaid
 flowchart TB
     subgraph FW["Firmware del nodo"]
-        I1["isrReloj 1 kHz"]
-        I2["isrEcho D3"]
-        I3["isrLuz D6"]
-        TS["Tarea de sensores"]
-        EV["evaluarRiesgo, VPD, sequía"]
-        AC["LEDs, LCD, menú"]
+        TS["tareaSensores, prioridad 2, cada 1 s"]
+        EV["Fusión: score, VPD, alarma de nivel"]
+        DS[("struct d + mtxDatos")]
+        AC["tareaPantalla: LEDs y LCD"]
         HT["Servidor HTTP + HTTP Basic"]
         MQ["Cliente MQTT"]
-        EE["EEPROM: configuración e histórico"]
-        I1 --> TS
-        I2 --> TS
-        I3 --> TS
-        TS --> EV --> AC
-        EV --> HT
-        EV --> MQ
-        EV --> EE
+        TS --> EV --> DS
+        DS --> AC
+        DS --> HT
+        DS --> MQ
     end
     subgraph GWS["gateway.py"]
         PL["Hilo paho-local"]
@@ -121,9 +111,9 @@ El firmware se describe en [[06-Diseño de Software]] y el gateway en [[10-Gatew
 
 ## 5. Flujo de información
 
-1. Cada ISR anota un evento (un tick del reloj, un flanco del eco, un periodo de la señal de luz). El `loop()` convierte esos eventos en mediciones.
-2. El firmware fusiona las variables, actualiza el LCD y el semáforo y decide si hay alarma. Esto ocurre aunque no haya red.
-3. Cada 5 s el nodo publica la telemetría en `aeris/<id>/telemetria`. Cuando cambia el riesgo o la alarma, publica en `aeris/<id>/alerta`.
+1. El hilo de sensores mide cada segundo el ultrasonido, el panel solar y el BME280.
+2. El mismo hilo fusiona las variables y decide si hay alarma; el hilo de pantalla actualiza el LCD y el semáforo. Esto ocurre aunque no haya red.
+3. Cada 5 s el nodo publica la telemetría en `aeris/<id>/telemetria`. Cuando cambia el riesgo, la alarma de nivel o el permiso de la alarma, publica en `aeris/<id>/alerta`.
 4. El gateway guarda cada lectura en SQLite con una marca de validez. Si llega una alerta, la guarda y avisa por Telegram cuando hay alarma de nivel o el riesgo sube a medio o alto.
 5. Cada 300 s el gateway calcula la mediana de la ventana, guarda el agregado y lo publica en Ubidots. Si no recibe la confirmación, el agregado queda pendiente y se reenvía después.
 6. Cada 300 s el hilo de IA estima la tasa de descenso y las horas a vacío, marca las lecturas anómalas, pide la recomendación al modelo de lenguaje, guarda el resultado, lo sube y, si es crítico, lo notifica.
@@ -134,7 +124,7 @@ El firmware se describe en [[06-Diseño de Software]] y el gateway en [[10-Gatew
 | Criterio | Cómo se aplica |
 |---|---|
 | Cada capa funciona sin la siguiente | El nodo alerta sin gateway; el gateway guarda, analiza y notifica sin nube |
-| La ISR anota, el `loop()` calcula | Ninguna ISR usa Wi-Fi, I2C, LCD ni EEPROM |
+| Un hilo por responsabilidad | Solo el hilo de red usa Wi-Fi; los datos compartidos y el bus I2C se protegen con semáforos |
 | Guardar antes de enviar | Toda lectura y todo agregado se escriben en SQLite antes de publicarse |
 | Enviar confirmado o reintentar | El agregado solo se marca como enviado cuando llega el PUBACK de la nube |
 | La decisión es verificable | La alarma la deciden reglas y estadística; el modelo generativo solo redacta |

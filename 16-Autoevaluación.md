@@ -4,7 +4,7 @@ Esta página evalúa críticamente el protocolo de [[15-Configuración Experimen
 
 ### 1.1 Prueba la cadena completa
 
-En el Challenge #2 las pruebas de tablero, fusión y alarma quedaron sin registrar. Este protocolo recorre el camino entero: de la medición por interrupción al mensaje en el teléfono, pasando por MQTT, la base de datos y la IA.
+En el Challenge #2 las pruebas de tablero, fusión y alarma quedaron sin registrar. Este protocolo recorre el camino entero: de la medición en el hilo de sensores al mensaje en el teléfono, pasando por MQTT, la base de datos y la IA.
 
 ### 1.2 Criterios de aceptación definidos antes de probar
 
@@ -52,9 +52,9 @@ La mayoría de las pruebas se ejecutó una vez y su resultado es "funciona" o "n
 
 Se usó la del Challenge #2. Los módulos son los mismos, pero el montaje cambió y en una de las sesiones dos sensores reportaron lecturas inválidas.
 
-### 3.4 El índice de luz no es confiable en el montaje actual
+### 3.4 La radiación no está calibrada
 
-El valor observado no corresponde a la luz ambiente. Mientras no se corrija, uno de los cuatro términos de la fusión está comprometido.
+El TCS230 dio valores que no correspondían a la luz ambiente y se reemplazó por un panel solar. El panel tampoco está calibrado contra un piranómetro: su escala depende de una sola constante, así que el término de radiación de la fusión es aproximado.
 
 ### 3.5 La predicción no se validó contra un vaciado real
 
@@ -74,7 +74,7 @@ Se comprobó que el tablero y el broker rechazan a quien no presenta credencial.
 
 ### 3.9 Estado que no sobrevive a un reinicio
 
-La línea base y el silencio de la alarma viven en memoria. Si el nodo se reinicia, hay que guardar la línea base otra vez. No se probó el comportamiento tras un corte de energía.
+La línea base y el silencio de la alarma viven en memoria. Si el nodo se reinicia, toma como base la primera lectura válida, aunque el tanque ya esté bajo. No se probó el comportamiento tras un corte de energía.
 
 ### 3.10 Un solo nodo
 
@@ -96,4 +96,4 @@ El diseño admite varios nodos, pero solo se probó con uno.
 - Registrar cada prueba con captura y hora en el momento de ejecutarla.
 - Medir la latencia de la alerta de extremo a extremo con marcas de tiempo, que ya existen en SQLite.
 - Dejar el sistema corriendo una noche completa con el tanque de prueba perdiendo agua a ritmo conocido, y comparar la predicción con el vaciado real.
-- Sacar el TCS230 de la carcasa y repetir la caracterización de los sensores en el montaje definitivo.
+- Calibrar el panel solar a pleno sol y repetir la caracterización de los sensores en el montaje definitivo.

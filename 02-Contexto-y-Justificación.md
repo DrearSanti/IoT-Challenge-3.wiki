@@ -56,7 +56,7 @@ En Sabana Centro la conectividad no es uniforme. Por eso la alerta en sitio (LCD
 
 ## 4. Alcance del proyecto
 
-Incluye un nodo que mide nivel de agua, temperatura, humedad, presión y un índice de luz; calcula VPD y un índice de riesgo; alerta en sitio; sirve un tablero local con acceso restringido; publica por MQTT a un gateway que guarda en SQLite, procesa, analiza con IA, notifica por Telegram y sube a una plataforma en la nube desde la que también se puede apagar la alarma.
+Incluye un nodo que mide nivel de agua, temperatura, humedad y presión y estima la irradiancia solar con un panel; calcula VPD y un índice de riesgo; alerta en sitio; sirve un tablero local con acceso restringido; publica por MQTT a un gateway que guarda en SQLite, procesa, analiza con IA, notifica por Telegram y sube a una plataforma en la nube desde la que también se puede apagar la alarma.
 
 No incluye medición de caudal (el enunciado admite nivel y/o caudal), certificación metrológica, validez oficial de los datos, despliegue en campo ni operación con varios nodos a la vez (el diseño lo permite, pero no se probó).
 

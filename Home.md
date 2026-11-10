@@ -12,7 +12,7 @@ El proyecto es la tercera etapa de un mismo sistema, AERIS, que se construyó po
 4. Acceso restringido a usuarios autorizados en el tablero local (usuario y clave) y en el global (cuenta de la plataforma), y apagado de la alarma física desde los dos.
 5. Un módulo de inteligencia artificial que predice en cuántas horas se vacía el tanque, detecta lecturas anómalas y redacta una recomendación operativa para la autoridad, que llega por Telegram.
 
-El nodo mide nivel de agua por ultrasonido, temperatura, humedad relativa y presión atmosférica, y un índice de luminosidad como aproximación de la radiación solar. Con estas variables calcula el Déficit de Presión de Vapor (VPD) y un índice de riesgo compuesto. La alerta en sitio (LCD, semáforo de LEDs y alarma roja) sigue funcionando aunque no haya red, gateway ni nube.
+El nodo mide nivel de agua por ultrasonido, temperatura, humedad relativa y presión atmosférica, y estima la irradiancia solar con un panel solar pequeño. Con estas variables calcula el Déficit de Presión de Vapor (VPD) y un índice de riesgo compuesto. La alerta en sitio (LCD, semáforo de LEDs y alarma roja) sigue funcionando aunque no haya red, gateway ni nube.
 
 ## Objetivos
 
@@ -22,7 +22,7 @@ Diseñar, implementar y validar un prototipo IoT de bajo costo que mida y analic
 
 ### Objetivos específicos
 
-- Conservar el nodo del Challenge #2 (sensores, interrupciones, fusión y tablero embebido) y agregarle un cliente MQTT con telemetría, alertas, estado y comandos.
+- Reorganizar el firmware del nodo en hilos de FreeRTOS, conservar la fusión y el tablero embebido, y agregarle un cliente MQTT con telemetría, alertas, estado y comandos.
 - Implementar un Gateway IoT en Raspberry Pi con un broker Mosquitto con autenticación, una base de datos SQLite y hilos independientes del hilo principal.
 - Procesar los datos localmente (validación, mediana por ventana y agregado) antes de subirlos a la nube, y no perder datos si se cae internet.
 - Integrar la plataforma Ubidots por MQTT sobre TLS, con tablero global y apagado remoto de la alarma física.
@@ -36,9 +36,9 @@ Diseñar, implementar y validar un prototipo IoT de bajo costo que mida y analic
 ```mermaid
 flowchart LR
     subgraph N["Nodo: Arduino UNO R4 WiFi"]
-        SEN["Sensores: AJ-SR04M, BME280, TCS230"]
-        ISR["ISR: reloj, eco, luz"]
-        FUS["Fusión: score, VPD, sequía"]
+        SEN["Sensores: AJ-SR04M, BME280, panel solar"]
+        ISR["Hilos FreeRTOS: sensores, red, pantalla"]
+        FUS["Fusión: score, VPD, alarma de nivel"]
         WEB["Tablero local HTTP :80 con login"]
         AVI["LCD, semáforo LED, alarma roja"]
         SEN --> ISR --> FUS
@@ -80,9 +80,9 @@ El detalle está en [[04-Arquitectura del Sistema]].
 | [[03-Restricciones de Diseño]] | Restricciones técnicas, económicas, regulatorias, de espacio, escalabilidad y tiempo |
 | [[04-Arquitectura del Sistema]] | Diagramas de bloques de hardware y software, criterios de diseño |
 | [[05-Diseño de Hardware]] | Componentes, esquemático, pines, alimentación y montaje |
-| [[06-Diseño de Software]] | Firmware del nodo: módulos, interrupciones y su justificación |
+| [[06-Diseño de Software]] | Firmware del nodo: hilos, datos compartidos y su justificación |
 | [[07-Diagramas UML]] | Casos de uso, componentes, despliegue, clases, datos, estados, secuencias y actividades |
-| [[08-Lógica de Fusión y Alertas]] | Índice de riesgo, VPD, sequía por periodo y umbrales |
+| [[08-Lógica de Fusión y Alertas]] | Índice de riesgo, VPD, evaporación y umbrales |
 | [[09-Servidor Web y Tablero de Control]] | Tablero local embebido, rutas y acceso restringido |
 | [[10-Gateway IoT y MQTT]] | Mosquitto, temas, hilos del gateway, SQLite y procesamiento local |
 | [[11-Módulo de Inteligencia Artificial]] | Predicción, detección de anomalías y recomendación |
@@ -103,7 +103,7 @@ Todo el código está en https://github.com/DrearSanti/IoT-Challenge-3
 
 | Carpeta | Contenido |
 |---|---|
-| `firmware/MonitorHidrico_LOCAL/` | Firmware del nodo (`.ino`), fuente del tablero local (`dashboard.html`) y tablero embebido (`dashboard_page.h`) |
+| `firmware/MonitorHidrico_LOCAL/` | Firmware del nodo (`.ino`), con el tablero local embebido |
 | `gateway/` | `gateway.py`, simulador, instalador, servicio `systemd`, plantilla de configuración y guía de la Raspberry Pi |
 | `docs/` | Imágenes, actas de reunión y material complementario |
 

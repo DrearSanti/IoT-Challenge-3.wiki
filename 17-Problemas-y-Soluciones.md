@@ -2,6 +2,8 @@ Esta página registra los problemas encontrados durante el desarrollo, su causa 
 
 ## 1. Problemas del firmware
 
+Los problemas 1.1 a 1.7 aparecieron en la versión del firmware basada en interrupciones. La versión final, organizada en hilos de FreeRTOS ([[06-Diseño de Software]]), ya no tiene botones, EEPROM ni sensor de luz por frecuencia, así que 1.3, 1.4 y 1.5 dejaron de aplicar.
+
 ### 1.1 El `loop()` pasaba casi todo el tiempo esperando a la radio
 
 **Síntoma.** El nodo respondía con lentitud.
@@ -18,7 +20,7 @@ Esta página registra los problemas encontrados durante el desarrollo, su causa 
 
 **Causa.** Cada intento de conexión MQTT bloquea el `loop()` hasta que vence el tiempo de espera, y los intentos eran seguidos.
 
-**Solución.** Reintento con espera progresiva: 15, 30, 60 y 120 s. El firmware imprime la duración de cada bloqueo. Las ISR siguen capturando el eco y el reloj durante el bloqueo, así que no se pierde la medición.
+**Solución.** En la versión con interrupciones: reintento con espera progresiva de 15, 30, 60 y 120 s. En la versión final el intento de conexión bloquea solo el hilo de red: los sensores, los LEDs y el LCD siguen funcionando, y el reintento es cada 10 s.
 
 ### 1.3 El nodo olvidaba el broker al reiniciarse
 
@@ -74,7 +76,7 @@ El sistema se comportó como estaba diseñado: las lecturas inválidas no entrar
 
 **Causa probable.** Los LEDs blancos del módulo TCS230 quedan encendidos dentro de la carcasa e iluminan el propio sensor.
 
-**Solución propuesta.** Apagar esos LEDs o ubicar el sensor mirando hacia afuera, y repetir la medición. [COMPLETAR si se alcanzó a corregir.]
+**Solución.** En la versión final del nodo la radiación se mide con un panel solar en A0 ([[05-Diseño de Hardware]]).
 
 ## 3. Problemas del gateway
 
@@ -86,11 +88,17 @@ El sistema se comportó como estaba diseñado: las lecturas inválidas no entrar
 
 **Solución.** Usar un punto de acceso propio (un teléfono en 2,4 GHz, en modo de máxima compatibilidad), con el nodo, la Pi y el computador en esa red.
 
+Para diagnosticar la conexión, el nodo imprime en el Monitor Serie el código de error de MQTT. `MQTT error 5` significa que el usuario o la clave no coinciden con los de Mosquitto; `MQTT error -2`, que la IP del broker está mal o que la Pi y el Arduino están en redes distintas (`gateway/RASPBERRY_SETUP.md`).
+
+### 3.1.1 Cambio de nombre y clave del Wi-Fi
+
+[COMPLETAR: qué red se usaba antes, qué falló, qué dispositivo no conectaba y por qué se cambiaron el nombre y la clave. En la versión final la red está compilada en el firmware, así que cada cambio obliga a recompilar el nodo.]
+
 ### 3.2 La IP de la Pi cambia
 
 **Síntoma.** Según el orden de conexión, la Pi recibía otra IP y el nodo publicaba a una dirección equivocada.
 
-**Solución.** La ruta `/mqtt?h=IP&p=1883` del nodo permite cambiar el broker desde el navegador y lo guarda en EEPROM.
+**Solución.** En la versión intermedia, la ruta `/mqtt?h=IP&p=1883` del nodo cambiaba el broker desde el navegador. En la versión final la IP del broker se compila en el firmware (`MQTT_BROKER`), así que un cambio de IP obliga a recompilar.
 
 ### 3.3 Límite de variables y de datos de la plataforma
 
@@ -109,6 +117,18 @@ El sistema se comportó como estaba diseñado: las lecturas inválidas no entrar
 **Riesgo.** El cambio del switch llega al nodo, el nodo reporta su nuevo estado, el gateway lo sube y la nube vuelve a notificar el cambio.
 
 **Solución.** El gateway recuerda el estado del nodo y el de la nube, y solo envía un comando o una actualización cuando difieren.
+
+### 3.6 Avisos repetidos en Telegram
+
+**Síntoma.** En las pruebas el chat recibió el mismo aviso («riesgo ALTO, score 100,0 %, alarma de nivel: SI») seis veces a las 9:27 p. m. y otra vez a las 9:28 y a las 9:31 (Figura 9 de [[12-Plataforma en la Nube y Notificaciones]]).
+
+**Causa.** El gateway avisa con cada mensaje de alerta que traiga la alarma de nivel encendida, no solo cuando cambia. Así, cualquier alerta repetida se convierte en un aviso repetido. El nodo publica una alerta cada vez que cambia el riesgo, la alarma de nivel o el permiso de la alarma. [COMPLETAR: qué generó las alertas seguidas en esa prueba.]
+
+**Solución propuesta.** Avisar por la alarma de nivel solo cuando pasa de apagada a encendida, igual que ya se hace con el riesgo.
+
+### 3.7 Batería del nodo
+
+[COMPLETAR: qué se hizo con la batería externa (cambio, reparación o reconexión), su capacidad y si tuvo relación con las lecturas en −1 del 5 de noviembre.]
 
 ## 4. Problemas del módulo de IA
 
@@ -165,7 +185,10 @@ Al cambiar el modelo y los umbrales, varias partes de la documentación y de los
 | Conflicto de interrupciones D11 y D6 | Firmware | Resuelto |
 | Silencio accidental de la alarma | Firmware | Resuelto |
 | Sensores en −1 | Hardware | [COMPLETAR] |
-| Índice de luz fuera de escala | Hardware | Pendiente |
+| Índice de luz fuera de escala | Hardware | Resuelto: se cambió el TCS230 por un panel solar |
+| Avisos repetidos en Telegram | Gateway | [COMPLETAR] |
+| Cambio de nombre y clave del Wi-Fi | Entorno | [COMPLETAR] |
+| Batería del nodo | Hardware | [COMPLETAR] |
 | Aislamiento de clientes en la red | Entorno | Resuelto |
 | Cuota de la plataforma | Gateway | Resuelto |
 | Pérdida de datos sin internet | Gateway | Resuelto |

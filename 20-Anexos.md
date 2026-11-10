@@ -33,7 +33,7 @@ Actividades:
 
 | Actividad | Responsable | Apoyo |
 |---|---|---|
-| Firmware: ISR, MQTT y tablero local | [COMPLETAR] | |
+| Firmware: hilos, MQTT y tablero local | [COMPLETAR] | |
 | Hardware y montaje | [COMPLETAR] | |
 | Gateway: Mosquitto, SQLite e hilos | [COMPLETAR] | |
 | Módulo de IA | [COMPLETAR] | |
@@ -55,9 +55,7 @@ Repositorio: https://github.com/DrearSanti/IoT-Challenge-3
 
 | Archivo | Contenido |
 |---|---|
-| [`firmware/MonitorHidrico_LOCAL/MonitorHidrico_LOCAL.ino`](https://github.com/DrearSanti/IoT-Challenge-3/tree/main/firmware/MonitorHidrico_LOCAL) | Firmware del nodo |
-| `firmware/MonitorHidrico_LOCAL/dashboard.html` | Fuente del tablero local |
-| `firmware/MonitorHidrico_LOCAL/dashboard_page.h` | Tablero embebido en la flash |
+| [`firmware/MonitorHidrico_LOCAL/MonitorHidrico_LOCAL.ino`](https://github.com/DrearSanti/IoT-Challenge-3/tree/main/firmware/MonitorHidrico_LOCAL) | Firmware del nodo, con el tablero local embebido |
 | [`gateway/gateway.py`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/gateway.py) | Gateway IoT |
 | [`gateway/simular.py`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/simular.py) | Simulador de telemetría |
 | [`gateway/instalar.sh`](https://github.com/DrearSanti/IoT-Challenge-3/blob/main/gateway/instalar.sh) | Instalación en la Raspberry Pi |
@@ -69,13 +67,14 @@ Repositorio: https://github.com/DrearSanti/IoT-Challenge-3
 
 1. Abrir `firmware/MonitorHidrico_LOCAL/` en Arduino IDE 2.x.
 2. Instalar el core *Arduino UNO R4 Boards* y las librerías indicadas en [[06-Diseño de Software]].
-3. Seleccionar la placa Arduino UNO R4 WiFi y cargar.
+3. Llenar la sección `CONFIGURACION` del `.ino`: red Wi-Fi, IP de la Raspberry Pi, usuario y clave de MQTT y credencial del tablero.
+4. Seleccionar la placa Arduino UNO R4 WiFi y cargar.
 
 ### 3.2 Poner en marcha el sistema
 
 1. Conectar la Raspberry Pi, el Arduino y el computador a la misma red Wi-Fi de 2,4 GHz.
 2. En la Pi, obtener su dirección con `hostname -I`.
-3. Apuntar el nodo al gateway desde el navegador: `http://IP-DEL-NODO/mqtt?h=IP-DE-LA-PI&p=1883`. El LCD debe mostrar `MQTT OK`.
+3. Poner esa IP en `MQTT_BROKER` del firmware y cargarlo. La pantalla de red del LCD debe mostrar `MQTT OK`.
 4. Reiniciar el servicio y ver el registro:
    ```bash
    sudo systemctl restart aeris-gateway
@@ -103,17 +102,19 @@ Las credenciales no se publican en esta wiki ni en el repositorio.
 
 | Parámetro | Valor |
 |---|---|
-| Pesos del score | 0,4 nivel; 0,2 temperatura; 0,2 humedad; 0,2 luz |
-| Umbrales de normalización | 1,0 cm; 6 °C; 20 puntos; 300 unidades de índice |
+| Pesos del score | 0,4 nivel; 0,2 temperatura; 0,2 humedad; 0,2 radiación |
+| Umbrales de normalización | 1,0 cm; 6 °C; 20 puntos; 300 W/m² |
 | Estados | MEDIO desde 0,3; ALTO desde 0,6 |
 | Atajo de emergencia | Descenso de 1,0 cm o más |
 | Histéresis de la alarma de nivel | Enciende en 1,0 cm; apaga por debajo de 0,6 cm |
-| VPD | Amarillo intermitente desde 1,2 kPa; rojo intermitente desde 2,5 kPa |
+| Evaporación potencial | 100 · (0,6 · VPD/3 + 0,4 · irradiancia/1000), cada término limitado a 1 |
+| Calibración del panel | `PANEL_RAW_SOL_PLENO` = 800 (lectura de A0 a 1000 W/m²) |
 | Sequía de largo plazo | Dos semanas seguidas con índice de 0,6 o más |
-| Filtro de distancia | Mediana de 3 ecos y suavizado exponencial con α = 0,30 |
+| Filtro de distancia | Mediana de 3 ecos |
 | Rango válido de distancia | 20 a 400 cm |
 | Telemetría MQTT | Cada 5 s |
-| Reintento MQTT | 15, 30, 60 y 120 s |
+| Reintento MQTT | Cada 10 s; *keepalive* de 30 s |
+| Ciclo del hilo de sensores | 1 s |
 
 ### 4.2 Gateway
 

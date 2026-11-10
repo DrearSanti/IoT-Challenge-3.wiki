@@ -32,7 +32,7 @@ El plan académico limita la cantidad de variables por dispositivo, así que los
 
 | Dispositivo | Variables | Origen |
 |---|---|---|
-| `aeris` | `distancia`, `temperatura`, `humedad`, `presion`, `lux`, `evaporacion`, `score_riesgo`, `alarma_nivel` y el switch `alarma` | Agregado de cada ventana |
+| `aeris` | `distancia`, `temperatura`, `humedad`, `presion`, `lux`, `evaporacion`, `score_riesgo`, `alarma_nivel` y el switch `alarma` | Agregado de cada ventana. `lux` es la irradiancia del panel multiplicada por 120 en el nodo |
 | `aeris-ia` | `tasa_descenso_cm_h`, `horas_a_vacio`, `anomalia`, `residuo_z`, `recomendacion_ia` | Resultado de cada ciclo de IA |
 
 Ubidots guarda números. Por eso la recomendación de la IA viaja en el contexto de la variable `recomendacion_ia`.
@@ -45,11 +45,13 @@ El código y la guía de instalación asumen unos 4000 datos por día y unos 30 
 
 ## 4. Tablero global
 
-[COMPLETAR: captura del tablero de Ubidots con datos reales, usando este formato]
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/ubidots-tablero-grafica.jpg?raw=true" width="700" alt="Tablero global de AERIS en Ubidots con dos indicadores y una gráfica"/>
 
-`<img src="ENLACE" width="700" alt="Tablero global de AERIS en Ubidots"/>`
+*Figura 7. Tablero global en Ubidots el 9 de noviembre de 2026: dos indicadores con su último valor (20:52) y la gráfica histórica de varias variables.*
 
-`*Figura 6. Tablero de control global en Ubidots.*`
+[COMPLETAR: captura del tablero con los indicadores rotulados (distancia al agua, temperatura y riesgo), guardada como `docs/img/ubidots-tablero-variables.jpg`]
+
+`*Figura 8. Indicadores de distancia al agua, temperatura y riesgo en el tablero global.*`
 
 Contenido del tablero:
 
@@ -102,7 +104,11 @@ El enunciado pide que las autoridades reciban notificaciones ante cualquier even
 | Alerta de riesgo | Mensaje en `aeris/<id>/alerta` con alarma de nivel, o cambio del riesgo a medio o alto | Riesgo, score y si hay alarma de nivel |
 | Recomendación de la IA | Ciclo de IA con anomalía o vaciado estimado en menos de 24 h | Texto de la recomendación con la hora |
 
-[COMPLETAR: capturas de los tres tipos de mensaje en Telegram, con el formato de figura]
+[COMPLETAR: captura del chat del bot «AERIS Alertas», guardada como `docs/img/telegram-alertas.jpg`]
+
+`*Figura 9. Avisos de riesgo alto con alarma de nivel en el chat del bot de Telegram.*`
+
+[COMPLETAR: capturas del aviso de desconexión y de una recomendación de la IA]
 
 Si Telegram no está configurado o falla, la notificación queda en el registro del gateway y el resto del sistema sigue funcionando.
 

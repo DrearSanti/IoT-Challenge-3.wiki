@@ -57,7 +57,7 @@ Varios hilos usan la misma base de datos y el mismo estado, así que hay dos cer
 - `db_lock` protege cada acceso a SQLite. La conexión se abre con `check_same_thread=False` y el cerrojo garantiza que solo un hilo la use a la vez.
 - `estado_lock` protege el diccionario `estado` (dispositivo actual, último riesgo, estado de la alarma en el nodo y en la nube).
 
-En el nodo, `noInterrupts()` e `interrupts()` resuelven el mismo problema: evitar que dos flujos de ejecución lean y escriban un dato a medias.
+En el nodo, los semáforos de FreeRTOS (`mtxDatos` y `mtxI2C`) resuelven el mismo problema: evitar que dos flujos de ejecución lean y escriban un dato a medias.
 
 ### 3.2 Tolerancia a fallos
 
