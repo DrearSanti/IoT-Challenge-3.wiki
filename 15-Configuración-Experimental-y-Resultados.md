@@ -93,7 +93,13 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 | P8 | Ejecutada | [COMPLETAR: salida de la consulta a `lecturas`] |
 | P9 | Ejecutada según el acta 03 | [COMPLETAR: salida de la consulta a `agregados`] |
 
-[COMPLETAR: captura de `mosquitto_sub` y de `journalctl -u aeris-gateway -f`, con el formato de figura]
+<img src="https://github.com/DrearSanti/IoT-Challenge-3/blob/main/docs/img/journalctl-gateway-ia.jpg?raw=true" width="700" alt="Registro del servicio aeris-gateway con el ciclo de IA y la notificación"/>
+
+*Figura 12. Registro del servicio `aeris-gateway` el 9 de noviembre de 2026: arranque a las 11:59:56, conexión con Mosquitto, nodo `AERIS-20D0` en línea y, a las 12:00:19, ciclo de IA con su recomendación y la notificación a Telegram.*
+
+El registro también muestra que en ese momento el gateway no tenía token de Ubidots: los agregados quedaron pendientes en SQLite y el resultado de la IA no se pudo subir a `aeris-ia` (quedó en la tabla `ia`). Es el comportamiento diseñado para la falta de nube.
+
+[COMPLETAR: captura de `mosquitto_sub`, con el formato de figura]
 
 ### 4.3 Notificaciones e IA (P10 a P13)
 
@@ -101,7 +107,7 @@ La exactitud de cada sensor se caracterizó en el Challenge #2 con los mismos m�
 |---|---|---|
 | P10 | Ejecutada | El 5 de noviembre a las 11:36 llegó una alerta de riesgo ALTO (score 80 %) generada con `mosquitto_pub`, es decir, publicada a mano y no por el nodo. Después llegaron los avisos de riesgo alto con alarma de nivel del nodo `AERIS-20D0` (Figura 9). El mismo aviso llegó varias veces seguidas ([[17-Problemas y Soluciones]], sección 3.6) |
 | P11 | Ejecutada (5 de noviembre) | A las 11:19 llegó a Telegram el aviso de que el dispositivo se desconectó, generado por el *Last Will* |
-| P12 | Ejecutada (9 de noviembre) | A las 11:54 el modelo interpretó mal el signo: con una tasa de −390 cm/h dijo que el tanque perdía agua. Se corrigió la instrucción y a las 12:00 la recomendación fue correcta («nivel subiendo, sin pérdidas») y llegó a Telegram |
+| P12 | Ejecutada (9 de noviembre) | A las 11:54 el modelo interpretó mal el signo: con una tasa de −390 cm/h dijo que el tanque perdía agua. Se corrigió la instrucción y a las 12:00 la recomendación fue correcta («nivel subiendo, sin pérdidas») y llegó a Telegram (Figura 12) |
 | P13 | Ejecutada con el simulador | El pico de 8 cm se detectó como anomalía con z = 16,18 |
 
 [COMPLETAR: capturas de los mensajes de Telegram y una línea real del registro de IA]

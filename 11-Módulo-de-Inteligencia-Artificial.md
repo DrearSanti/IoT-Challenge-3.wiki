@@ -120,7 +120,19 @@ Esto corrige un error observado en las pruebas: al recibir solo el número, el m
 
 ### 4.4 Ejemplo
 
-[COMPLETAR: pegar una línea real del log `IA: {...} | recomendación` y la captura del mensaje correspondiente en Telegram]
+Ciclo real del 9 de noviembre de 2026 a las 12:00:19, tomado del registro del servicio (Figura 12 en [[15-Configuración Experimental y Resultados]]):
+
+```
+IA: {'tasa_cm_h': -74.795, 'horas_a_vacio': None, 'residuo_z': 1.36, 'anomalia': 0, 'n_anomalas': 0,
+     'n_lecturas': 47, 'distancia': 82.93, 'temperatura': 23.21, 'humedad': 45.82, 'presion': 757.56,
+     'lux': 0.0, 'evaporacion': 61.7, 'score': 0.0}
+| El nivel del agua está subiendo a 74.8 cm/h (sin pérdidas). Se recomienda inspeccionar de inmediato
+  el sistema de drenaje y activar alarmas de nivel para evitar sobrellenado. Urgencia: **alto**.
+```
+
+La distancia disminuía, así que la tasa salió negativa: el agua estaba subiendo. El código le entregó al modelo esa tendencia ya resuelta y la recomendación habla de sobrellenado, no de pérdida. No hubo predicción de vaciado (`horas_a_vacio` vacío) ni anomalía (`z` = 1,36, por debajo de 3).
+
+[COMPLETAR: captura del mensaje correspondiente en Telegram]
 
 ## 5. Por qué dos capas
 
