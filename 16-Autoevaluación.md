@@ -42,7 +42,7 @@ El estado de cada prueba está en las tablas de la sección 4 de [[15-Configurac
 
 ### 3.1 La nube fue lo último en integrarse
 
-La plataforma en la nube se dejó para el final y es la parte con menos tiempo de prueba. [COMPLETAR: indicar si P14 y P15 se alcanzaron a ejecutar antes de la entrega.] La causa fue de planificación: se priorizó que el gateway, la IA y las notificaciones funcionaran sin depender de la cuota de la plataforma.
+La plataforma en la nube se dejó para el final y es la parte con menos tiempo de prueba. P14 se ejecutó y tiene capturas ([[15-Configuración Experimental y Resultados]], Figuras 7 y 8). P15 consta como ejecutada en el acta 03, pero sin resultado registrado. La causa fue de planificación: se priorizó que el gateway, la IA y las notificaciones funcionaran sin depender de la cuota de la plataforma.
 
 ### 3.2 Pocas repeticiones y sin mediciones de tiempo
 
